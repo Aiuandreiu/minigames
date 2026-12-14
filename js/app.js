@@ -1,0 +1,168 @@
+// Party World app: hub, free play, run flow (loaded after every game file)
+// ---- branding & points
+const PTS=[10,7,5,3,3,3,3];
+const LOGO=['#3b9cf5','#ff5c93','#ffb02e','#3ecf6e','#a66bff'];
+const rainbow=t=>[...t].map((c,i)=>c===' '?' ':`<b style="color:${LOGO[i%LOGO.length]}">${c}</b>`).join('');
+$('#logo1').innerHTML=$('#logo2').innerHTML=rainbow('PARTY')+'<br>'+rainbow('WORLD!')+'<small>MINIGAME PARTY</small>';
+// ---- games
+const CAT={ffa:['Free-for-All','users'],'1v3':['1 vs 3','users'],'2v2':['2 vs 2','users-round'],duel:['Duel','swords']};
+// games that can be played online in a party room (the rest are Solo vs Bots only for now)
+const NET_GAMES=['tap','draw','pop','darts','c4','ttt','rps','chess','cups','stopw','simon','maths','odd','count','colour'];
+G.forEach(g=>g.net=NET_GAMES.includes(g.id));
+const PLAYABLE=G.filter(g=>g.play),RACEABLE0=PLAYABLE.filter(g=>!g.norace);
+const raceList=()=>online()?RACEABLE0.filter(g=>g.net):RACEABLE0;
+const MODES=[
+ {id:'board',t:'Board Party',s:'10–25 Turns · Roll & Play',c:'#e89a16',tint:'#fff0d0',soon:1,art:['linear-gradient(#ffe5a8,#ffd08a)',[['map',50,52,5.4],['dices',80,22,2.2],['flag',20,26,1.8]]]},
+ {id:'team',t:'Team Trials',s:'Co-op & Versus Challenges',c:'#3b8de8',tint:'#e3f1fd',soon:1,art:['linear-gradient(#cfeaff,#a3d2f5)',[['users-round',50,52,5.4],['swords',82,24,2],['sparkles',18,26,1.8]]]},
+ {id:'roulette',t:'Party Roulette',s:'Fast-Paced Mini-Game Gauntlet',c:'#2fa95a',tint:'#e1f6e8',art:['linear-gradient(#d4f6c4,#a4e5b0)',[['ferris-wheel',50,52,5.4],['timer',82,24,2.2],['star',18,26,1.8]]]},
+ {id:'free',t:'Minigame Free Play',s:'Practice & Choose Any Game',c:'#d63f93',tint:'#fde4f1',art:['linear-gradient(#fbd3ea,#f2aad6)',[['gamepad-2',50,50,5.4],['trophy',82,24,2],['flag',18,24,1.8],['dices',20,78,1.8],['target',82,78,1.8]]]},
+];
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;
+  if(S.key){if(!e.repeat){e.preventDefault();S.key(e)}}
+  else if(e.key==='Enter'&&e.target.tagName!=='BUTTON'){const a=$('.screen.active');if(a.id==='s-hub')$('#hubgo').click();else if(a.id==='s-free')$('#freego').click()}});
+// ---- modals
+const DIFFNOTE={easy:'Bots are slow, sloppy and forgetful. Good for little ones.',normal:'Bots play a fair, balanced game.',hard:'Bots react fast, aim true, remember everything and think ahead.'};
+if(store('vib')===false)S.vib=false;
+const MODAL={
+ settings:()=>`<h3>${ic('settings')} Settings</h3><div class="sw"><span>Bot difficulty</span><div class="seg" id="mdiff">${DIFFS.map(([k,t])=>`<button data-d="${k}" class="${S.diff===k?'on':''}">${t}</button>`).join('')}</div></div><p class="diffnote" id="mdnote">${DIFFNOTE[S.diff]}</p><div class="sw"><span>Vibration on tap</span><button class="pill sm" id="mvib">${S.vib?'ON':'OFF'}</button></div><div class="sw"><span>Full screen</span><button class="pill sm" id="mfs">${ic('maximize')} Toggle</button></div><button class="bigbtn b-org" id="mclose">Close</button>`,
+ room:()=>`<h3>${ic('wifi')} Party room ${S.code}</h3><p class="roomcode">${S.code}</p><p>Friends open Party World, type this code under <b>Play with friends</b> and press <b>Join</b>. Up to 8 players.</p>${isHost()?'<p>You are the host: you pick the games, and you can add bots with the + button.</p>':'<p>The host picks the games.</p>'}<div class="row"><button class="bigbtn b-blue" id="mcopy">${ic('copy')} Copy invite link</button><button class="bigbtn b-pink" id="mleave">${ic('log-out')} Leave room</button></div><button class="bigbtn b-org" id="mclose">Close</button>`,
+ how:()=>`<h3>${ic('circle-help')} How to Play</h3><ul><li><b>Party Roulette:</b> play every minigame in a random order. Points add up!</li><li><b>Free Play:</b> pick any single minigame.</li><li><b>Party room:</b> press <b>Create Party Room</b> and share the 4-letter code. Friends type it and press <b>Join</b>. The host picks the games; greyed-out games are Solo only for now.</li><li><b>Bot difficulty:</b> Easy, Normal or Hard in Settings. It changes how every bot plays: reaction speed, aim, memory and how far ahead they think.</li><li>On a computer you can also use SPACE and ENTER.</li></ul><button class="bigbtn b-org" id="mclose">Got it</button>`};
+function openModal(k){$('#mbox').innerHTML=MODAL[k]();$('#modal').classList.add('on');
+  $('#mclose').onclick=()=>$('#modal').classList.remove('on');
+  if(k==='room'){$('#mleave').onclick=()=>{$('#modal').classList.remove('on');leaveRoom(isHost()?'You closed the room.':'You left the room.')};
+    $('#mcopy').onclick=()=>{const u=location.origin+location.pathname+'?room='+S.code;(navigator.share?navigator.share({title:'Party World',text:'Join my Party World room: '+S.code,url:u}):navigator.clipboard.writeText(u).then(()=>toast('Invite link copied!'))).catch(()=>{})}}
+  if(k==='settings'){if(isGuest()){$('#mdnote').remove();$('#mdiff').closest('.sw').outerHTML='<p class="diffnote">The host sets the bot difficulty.</p>'}
+    $('#mvib').onclick=e=>{S.vib=!S.vib;store('vib',S.vib);e.target.textContent=S.vib?'ON':'OFF'};
+    if($('#mdiff'))$('#mdiff').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;S.diff=b.dataset.d;store('botDiff',S.diff);$$('#mdiff button').forEach(x=>x.classList.toggle('on',x===b));$('#mdnote').textContent=DIFFNOTE[S.diff];online()?pushLobby():renderDocks();if($('#s-free').classList.contains('active'))openFree()};
+    if(!document.documentElement.requestFullscreen)$('#mfs').closest('.sw').remove();$('#mfs').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.()}}
+$('#modal').onclick=e=>{if(e.target.id==='modal')e.target.classList.remove('on')};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-modal]');if(b)openModal(b.dataset.modal)});
+
+// ---- home
+function renderPick(){$('#cols').innerHTML=PAL.map((c,i)=>`<button class="cs${i===S.col?' sel':''}" data-i="${i}" style="--c:${c[0]}" aria-label="Colour ${i+1}"></button>`).join('');
+  $('#avs').innerHTML=Array.from({length:POSE.n},(_,i)=>{const u=poseURL(i,PAL[S.col][0]);return `<div class="av${i===S.pose?' sel':''}" data-i="${i}">${u?`<img alt="" src="${u}">`:''}</div>`}).join('')}
+renderPick();
+POSE.img.addEventListener('load',()=>{POSE.url={};renderPick();if(S.players.length){renderDocks();const a=$('.screen.active');if(a&&a.classList.contains('fs')&&a.id!=='s-mode')renderStrip()}});
+$('#avs').onclick=e=>{const a=e.target.closest('.av');if(!a)return;S.pose=+a.dataset.i;renderPick()};
+$('#cols').onclick=e=>{const c=e.target.closest('.cs');if(!c)return;S.col=+c.dataset.i;renderPick()};
+const mk=()=>({id:'me',name:$('#name').value.trim()||'You',pose:S.pose,ci:S.col,score:0,me:true});
+function addBot(){if(S.players.length>=8)return false;
+  const pick=(all,used)=>{const f=all.filter(x=>!used.includes(x));return(f.length?f:all)[Math.random()*(f.length?f.length:all.length)|0]};
+  const nm=pick(BOTN,S.players.map(q=>q.name)),ci=pick([...PAL.keys()],S.players.map(q=>q.ci)),ps=pick([...Array(POSE.n).keys()],S.players.map(q=>q.pose));
+  S.players.push({id:'b'+S.players.length+nm,name:nm,pose:ps,ci,score:0,bot:true});return true}
+$('#solo').onclick=()=>{clearT();S.mode='solo';S.code='';S.players=[mk()];for(let i=0;i<S.nbots;i++)addBot();openHub()};
+$('#create').onclick=()=>hostRoom();
+$('#join').onclick=()=>{const c=$('#joincode').value.toUpperCase().replace(/[^A-Z]/g,'');if(c.length<4)return $('#joincode').focus();joinRoom(c)};
+$('#joincode').onkeydown=e=>{if(e.key==='Enter')$('#join').click()};
+// a shared link like ...?room=ABCD fills in the code
+{const c=new URLSearchParams(location.search).get('room');if(c&&/^[A-Za-z]{4}$/.test(c))$('#joincode').value=c.toUpperCase()}
+const guestBlock=()=>{if(isGuest()){toast('The host picks the game');return true}return false};
+
+// ---- dock
+function renderDocks(){
+  const solo=S.mode==='solo',ctl=solo||isHost(),nb=S.players.filter(p=>p.bot).length;
+  const html=S.players.map((p,i)=>`<div class="pcard${p.me?' me':''}" style="--c:${pc(p)[0]};--tint:${pc(p)[1]}">${av(p,S.players.length>5?2.5:3.2)}<div class="tx"><b>${p.name.toUpperCase()}</b>${online()?`<small>${p.id==='host'?'Host':p.bot?'Bot':p.me?'You':'Online'}</small>`:''}</div></div>`).join('')+
+   (ctl?`<div class="botctl"><button id="bp" aria-label="Add bot">${ic('plus')}</button><button id="bm" aria-label="Remove bot">${ic('minus')}</button></div>`:'');
+  $$('.dockp').forEach(d=>{d.innerHTML=html;d.classList.toggle('many',S.players.length>5)});
+  if(ctl){$$('#bp').forEach(b=>b.onclick=()=>{if(addBot()){if(solo)S.nbots=S.players.length-1;solo?renderDocks():pushLobby()}});
+    $$('#bm').forEach(b=>b.onclick=()=>{if(solo){if(S.players.length>2){S.players.pop();S.nbots=S.players.length-1;renderDocks()}}else{const i=S.players.map(p=>!!p.bot).lastIndexOf(true);if(i>=0){S.players.splice(i,1);pushLobby()}}})}
+  $('#roompill').innerHTML=solo?`${ic('bot')} SOLO · ${S.players.length} PLAYERS · ${diffName().toUpperCase()} BOTS`:`${ic('wifi')} ROOM ${S.code} · ${S.players.length} PLAYERS${nb?' · '+diffName().toUpperCase()+' BOTS':''}`;
+  $('#roompill').dataset.modal=online()?'room':'settings';
+}
+
+// ---- hub
+function openHub(){clearT();if(isHost()){N.inRun=false;toAll({t:'hub'})}S.players.forEach(p=>p.score=0);S.from='hub';renderCards();renderDocks();show('s-hub')}
+function renderCards(){
+  $('#cards').innerHTML=MODES.map(m=>`<div class="mcard${m.soon?' soon':''}${S.sel===m.id?' sel':''}" data-id="${m.id}" style="--c:${m.c};--tint:${m.tint}">${m.soon?'<span class="ribbon">COMING SOON</span>':''}${scene(...m.art)}<h3>${m.t}</h3><p>${m.s}</p></div>`).join('');
+  $('#hubgo').classList.toggle('off',!!MODES.find(x=>x.id===S.sel).soon)}
+$('#cards').onclick=e=>{const c=e.target.closest('.mcard');if(!c||guestBlock())return;const m=MODES.find(x=>x.id===c.dataset.id);
+  if(m.soon)return toast(m.t+' is coming soon!');if(S.sel===m.id)return startHub();S.sel=m.id;renderCards()};
+function startHub(){if(guestBlock())return;if(S.sel==='roulette')go(shuffle(raceList()));else if(S.sel==='free')openFree()}
+$('#hubgo').onclick=()=>{if(guestBlock())return;const m=MODES.find(x=>x.id===S.sel);m.soon?toast(m.t+' is coming soon!'):startHub()};
+
+// ---- free play
+const TABS=[['all','layout-grid','All','#f3e6c9'],['ffa','users','Free-for-All','#d9ecfc'],['1v3','users','1 vs 3','#fdf0c4'],['2v2','users-round','2 vs 2','#d6f1de'],['duel','swords','Duel','#fbd9d9'],['fav','star','Favorites','#f3e6c9']];
+const PL={ffa:'Everyone plays',duel:'2 players','1v3':'1 vs 3 (4 players)','2v2':'2 vs 2 (4 players)'};
+const ITEMS=[];
+G.filter(g=>g.play).forEach(g=>{
+  if(g.grp){let it=ITEMS.find(x=>x.id===g.grp);if(!it){it={id:g.grp,title:g.gt,members:[],art:g.art,diff:g.diff,ctrl:g.ctrl,play:1};ITEMS.push(it)}it.members.push(g);it.diff=Math.max(it.diff,g.diff)}
+  else ITEMS.push({id:g.id,title:g.title,members:[g],art:g.art,diff:g.diff,ctrl:g.ctrl,how:g.how,play:1})});
+ITEMS.forEach(it=>{it.cats=[...new Set(it.members.map(m=>m.cat))];if(it.members.length>1)it.how='Pick a mode when you press Play: '+it.members.map(m=>m.mode).join(', ')+'.'});
+function openFree(){clearT();if(isHost()){N.inRun=false;toAll({t:'hub',free:1})}S.from='free';if(!ITEMS.find(x=>x.id===S.gsel))S.gsel=ITEMS[0].id;
+  $('#fsub').textContent=isGuest()?'The host picks the game • '+S.players.length+' Players':'Choose any game to play! • '+S.players.length+' Players • '+diffName()+' bots';
+  renderFree();renderDocks();show('s-free')}
+function renderFree(){
+  $('#tabs').innerHTML=TABS.map(t=>`<button class="tab${S.filter===t[0]?' on':''}" data-f="${t[0]}" style="--tc:${t[3]}">${ic(t[1])}${t[2]}</button>`).join('');
+  const list=ITEMS.filter(it=>S.filter==='all'||(S.filter==='fav'?S.favs.includes(it.id):it.cats.includes(S.filter)));
+  const solo=it=>online()&&!it.members.some(m=>m.net);
+  $('#ggrid').innerHTML=list.length?list.map(it=>`<div class="gcard${S.gsel===it.id?' sel':''}${solo(it)?' solo':''}" data-id="${it.id}">${solo(it)?'<span class="ribbon">SOLO ONLY</span>':''}${S.favs.includes(it.id)?`<span class="fav">${ic('star')}</span>`:''}${scene(...it.art)}<h4>${it.title}</h4><small>${ic(CAT[it.cats[0]][1])} ${it.members.length>1?it.members.length+' modes':CAT[it.cats[0]][0]}</small></div>`).join(''):'<p style="grid-column:1/-1;text-align:center;color:var(--sub);font-size:1.3rem">No games here yet.</p>';
+  const g=ITEMS.find(x=>x.id===S.gsel)||ITEMS[0],fv=S.favs.includes(g.id);
+  $('#preview').innerHTML=`<h5>GAME PREVIEW</h5>${scene(...g.art)}<h4 style="margin:0;font-size:1.5rem">${g.title}</h4><div>Difficulty: <span class="stars">${[1,2,3].map(i=>ic('star',1.1).replace('class="ic"',i>g.diff?'class="ic off"':'class="ic"')).join('')}</span></div><div class="ctl">${ic(g.ctrl[0])}<span>${g.members.length>1?g.members.map(m=>m.mode).join(' · '):g.ctrl[1]}</span></div><p>${g.how}</p><button class="pill sm" id="favbtn">${ic('star').replace('class="ic"',fv?'class="ic f"':'class="ic"')} ${fv?'Favorited':'Add to favorites'}</button>`;
+  $('#favbtn').onclick=()=>{S.favs=fv?S.favs.filter(x=>x!==g.id):[...S.favs,g.id];store('favs',S.favs);renderFree()};
+  $('#freego').classList.toggle('off',solo(g)||isGuest());
+}
+$('#tabs').onclick=e=>{const t=e.target.closest('.tab');if(t){S.filter=t.dataset.f;renderFree()}};
+$('#ggrid').onclick=e=>{const c=e.target.closest('.gcard');if(!c)return;if(isGuest())return toast('The host picks the game');const same=S.gsel===c.dataset.id;S.gsel=c.dataset.id;renderFree();if(same)$('#freego').click()};
+$('#freego').onclick=()=>{if(guestBlock())return;const it=ITEMS.find(x=>x.id===S.gsel)||ITEMS[0];if(online()&&!it.members.some(m=>m.net))return toast(it.title+' is Solo only for now');
+  const ms=online()?it.members.filter(m=>m.net):it.members;ms.length>1?openModes(it):go([ms[0]])};
+// start games: in a room the host tells everyone
+const go=q=>isHost()?hostRun(q):startRun(q);
+function openModes(it){clearT();S.modeItem=it;$('#modetitle').textContent=it.title;
+  $('#modegrid').innerHTML=it.members.map((m,i)=>`<div class="mcd" data-i="${i}">${scene(...m.art)}<h4>${m.mode}</h4><small>${ic(CAT[m.cat][1])} ${PL[m.cat]}</small><p>${m.how}</p><button class="pill">${ic('gamepad-2')} Play</button></div>`).join('');
+  show('s-mode')}
+$('#modegrid').onclick=e=>{const c=e.target.closest('.mcd');if(!c)return;const m=S.modeItem.members[+c.dataset.i];if(online()&&!m.net)return toast('This mode is Solo only for now');go([m])};
+$('#fback').onclick=openHub;
+$('#gback').onclick=()=>{const id=$('.screen.active').id;
+  if(online()){if(id==='s-hub'||id==='s-free'||isGuest())return openModal('room');clearT();setNetStatus('');return S.from==='free'?openFree():openHub()}
+  if(id==='s-hub'){clearT();show('s-home')}else if(id==='s-free')openHub();else{clearT();S.from==='free'?openFree():openHub()}};
+
+// ---- run flow
+function startRun(q){S.queue=q;S.idx=0;S.players.forEach(p=>p.score=0);playRound()}
+async function playRound(){
+  const g=S.queue[S.idx],race=S.queue.length>1;
+  $('#roundlbl').textContent=race?`Round ${S.idx+1} of ${S.queue.length}`:'Get ready!';
+  $('#iscene').innerHTML=scene(...g.art);$('#gtitle').textContent=g.title;$('#ghow').textContent=g.how;$('#count').textContent='';
+  show('s-intro');
+  const ready=netBeforeRound(g);
+  for(const n of [3,2,1]){$('#count').textContent=n;await sleep(900)}
+  if(!await ready)return;
+  $('#count').textContent='GO!';await sleep(400);
+  // online duels are played in pairs: a player without a pair waits for the others
+  if(online()&&g.cat==='duel'&&!myPair()){show('s-intro');$('#count').textContent='';$('#ghow').textContent='You sit this duel out. Watch the scores!';return netDone(g,[])}
+  g.run(order=>netDone(g,order));
+}
+const badge=i=>i===0?ic('trophy'):i<3?ic('medal'):i+1;
+function results(g,order){
+  S.key=null;const race=S.queue.length>1;
+  // equal results (online duels merged from several pairs) score the same points
+  order.forEach((o,i)=>{const j=o.k!=null&&online()?order.findIndex(x=>x.k===o.k):i;o.pts=o.k===-1?0:PTS[j]||3;o.p.score+=o.pts});
+  $('#restitle').textContent=g.title;$('#ressub').textContent=race?`Round ${S.idx+1} of ${S.queue.length}`:'Results';
+  $('#reslist').innerHTML=order.map((o,i)=>`<div class="rank${o.p.me?' me':''}" style="animation-delay:${i*.12}s"><span class="n">${badge(i)}</span><span class="nm">${av(o.p,2.3)} ${o.p.name}<small>${o.txt}</small></span>${race?`<span class="pt">+${o.pts}</span>`:''}</div>`).join('');
+  $('#next').innerHTML=race?(S.idx===S.queue.length-1?'Final results':'Next'):'Play again';
+  $('#menubtn').style.display=race?'none':'';
+  const gw=isGuest();$('#next').style.display=gw?'none':'';if(gw)$('#menubtn').style.display='none';$('#reswait').hidden=!gw;
+  show('s-res');
+}
+$('#next').onclick=()=>{if(isGuest())return;if(S.queue.length===1){S.players.forEach(p=>p.score=0);if(isHost())toAll({t:'next',step:'again',ri:N.ri+1});return playRound()}if(isHost())toAll({t:'next',step:'next',ri:N.ri+1});S.idx++;S.idx>=S.queue.length?final():playRound()};
+$('#menubtn').onclick=()=>S.from==='free'?openFree():openHub();
+function final(){
+  const L=[...S.players].sort((a,b)=>b.score-a.score),cols=['#ffd23f','#d5dde8','#e0985a'],hs=[200,150,110],po=[1,0,2];
+  $('#finsub').innerHTML=`${ic('trophy')} ${L[0].name} wins!`;
+  $('#podium').innerHTML=po.filter(i=>L[i]).map(i=>`<div class="pod" style="height:${hs[i]/16}rem;background:${cols[i]};animation-delay:${(2-i)*.4}s"><span class="e">${av(L[i],3.4)}</span><b>${L[i].name}</b><span class="t">${L[i].score} pts</span></div>`).join('');
+  $('#finlist').innerHTML=L.map((p,i)=>`<div class="rank${p.me?' me':''}"><span class="n">${i+1}</span><span class="nm">${av(p,2.3)} ${p.name}</span><span class="pt">${p.score} pts</span></div>`).join('');
+  $('#again').style.display=$('#fmenu').style.display=isGuest()?'none':'';$('#finwait').hidden=!isGuest();
+  show('s-final')}
+$('#again').onclick=()=>go(shuffle(raceList()));
+$('#fmenu').onclick=openHub;
+hydrate();
+
+// ---- installable app (PWA): offline files + install button
+if('serviceWorker' in navigator&&location.protocol!=='file:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').then(()=>{$('#offline').hidden=false}).catch(()=>{}));
+{const standalone=matchMedia('(display-mode: standalone),(display-mode: fullscreen)').matches||navigator.standalone;
+ const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ let prompt=null;const btn=$('#install');
+ addEventListener('beforeinstallprompt',e=>{e.preventDefault();prompt=e;if(!standalone)btn.hidden=false});
+ addEventListener('appinstalled',()=>{btn.hidden=true;toast('Party World installed!')});
+ if(ios&&!standalone)btn.hidden=false;
+ btn.onclick=async()=>{if(prompt){prompt.prompt();const r=await prompt.userChoice;prompt=null;if(r.outcome==='accepted')btn.hidden=true}
+   else if(ios){$('#mbox').innerHTML=`<h3>${ic('download')} Install on iPhone / iPad</h3><ul><li>Open this page in <b>Safari</b>.</li><li>Tap the <b>Share</b> button (the square with an arrow).</li><li>Choose <b>Add to Home Screen</b>, then <b>Add</b>.</li></ul><button class="bigbtn b-org" id="mclose">Got it</button>`;$('#modal').classList.add('on');$('#mclose').onclick=()=>$('#modal').classList.remove('on')}}}

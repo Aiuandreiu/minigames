@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#efd5a8">
+<title>Party World</title>
+<meta name="description" content="A party of quick minigames: play solo against bots or with friends using a room code.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Party World">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+<div id="netwait" hidden><div class="panel"><i class="spin"></i><b id="netwaitt"></b></div></div>
+
+<!-- HOME -->
+<section class="screen active" id="s-home">
+ <div class="homewrap">
+  <div class="logo" id="logo1"></div>
+  <div class="panel homecard">
+   <div><p class="ttl">YOUR PLAYER</p><input class="in" id="name" maxlength="10" placeholder="Your name" autocomplete="off"></div>
+   <div class="avatars" id="avs"></div>
+   <div><p class="ttl">YOUR COLOUR</p><div class="swatches" id="cols"></div></div>
+   <button class="bigbtn b-org" id="solo"><i data-ic="bot"></i> Solo vs Bots</button>
+   <div><p class="ttl">PLAY WITH FRIENDS</p>
+    <button class="bigbtn b-pink" id="create"><i data-ic="party-popper"></i> Create Party Room</button>
+    <div class="row" style="margin-top:.8rem"><input class="in" id="joincode" maxlength="4" placeholder="CODE" style="text-transform:uppercase;letter-spacing:.4rem"><button class="bigbtn b-blue" id="join">Join</button></div>
+   </div>
+  </div>
+ </div>
+ <div class="homefoot"><button class="pill" id="install" hidden><i data-ic="download"></i> Install app</button><span id="offline" hidden>Works offline</span></div>
+</section>
+
+<!-- HUB -->
+<section class="screen" id="s-hub">
+ <div class="hubtop">
+  <div class="hub-logo"><div class="logo" id="logo2"></div></div>
+  <div class="hubright">
+   <div class="btns"><button class="pill" data-modal="settings"><i data-ic="settings"></i> Settings</button><button class="pill" data-modal="how"><i data-ic="circle-help"></i> How to Play</button></div>
+   <button class="room" id="roompill" data-modal="settings" title="Change bot difficulty"></button>
+  </div>
+ </div>
+ <div class="cards" id="cards"></div>
+ <div class="dockwrap"><div class="dock"><i class="dl"></i><i class="dm"></i><i class="dr"></i><div class="felt dockp"></div></div><button class="go" id="hubgo" aria-label="Play game"><i>A</i></button></div>
+</section>
+
+<!-- FREE PLAY -->
+<section class="screen" id="s-free">
+ <button class="pill back sm" id="fback"><i data-ic="arrow-left"></i> BACK</button>
+ <div class="fhead">
+  <div><h2 class="rainbow">Minigame Free Play</h2><p id="fsub"></p></div>
+  <div class="tabs" id="tabs"></div>
+ </div>
+ <div class="fbody"><div class="gwrap"><div class="ggrid" id="ggrid"></div></div><div class="preview panel" id="preview"></div></div>
+ <div class="dockwrap"><div class="dock"><i class="dl"></i><i class="dm"></i><i class="dr"></i><div class="felt dockp"></div></div><button class="go" id="freego" aria-label="Play game"><i>A</i></button></div>
+</section>
+
+<!-- INTRO -->
+<section class="screen" id="s-intro">
+ <div class="center">
+  <div class="rnd" id="roundlbl"></div>
+  <div class="panel introcard"><div id="iscene" style="width:100%;display:flex;justify-content:center"></div><h2 id="gtitle"></h2><p id="ghow"></p></div>
+  <div class="count" id="count"></div>
+ </div>
+</section>
+
+<button class="pill sm" id="gback" aria-label="Back" style="display:none"><i data-ic="arrow-left"></i> BACK</button>
+
+<!-- MINIGAMES: every screen = plank, player strip (auto), game bar, play area, optional hint. See UI-RULES.md -->
+<section class="screen fs" id="s-tap">
+ <div class="plank"><i data-ic="footprints"></i> Sprint Tap</div>
+ <div class="gbar"><div class="gmsg" id="tapmsg"></div></div>
+ <div class="gplay col"><div class="track" id="track"></div><button class="tapbtn" id="tapbtn"><i data-ic="hand"></i> TAP! TAP! TAP!<small>or press SPACE</small></button></div>
+ <div class="ghint"></div>
+</section>
+<section class="screen fs" id="s-draw">
+ <div class="plank"><i data-ic="zap"></i> Quick Draw</div>
+ <div class="gbar"><div class="gmsg" id="drawmsg"></div></div>
+ <div class="gplay col"><div class="draw wait" id="drawbox"><div class="lt" id="drawlt"></div><div class="tx" id="drawtx">Wait for green…</div></div></div>
+ <div class="ghint"></div>
+</section>
+<section class="screen fs" id="s-pop">
+ <div class="plank"><i data-ic="crosshair"></i> Target Pop</div>
+ <div class="gbar"><div class="gmsg" id="popmsg"></div><div class="gtime" id="poptime"></div></div>
+ <div class="gplay"><div class="arena field" id="arena"></div></div>
+ <div class="ghint"></div>
+</section>
+<section class="screen fs" id="s-darts">
+ <div class="plank"><i data-ic="crosshair"></i> Party Darts</div>
+ <div class="gbar"><div class="gmsg" id="dmsg"></div></div>
+ <div class="gplay"><div class="dgrid"><div class="dboard" id="dboard"><div class="aimdot" id="aimdot"></div></div></div></div>
+ <div class="ghint" id="dhint"></div>
+</section>
+<section class="screen fs" id="s-c4">
+ <div class="plank"><i data-ic="swords"></i> Connect Four</div>
+ <div class="gbar"><div class="gmsg" id="c4msg"></div></div>
+ <div class="gplay"><div class="c4"><div class="c4chips" id="c4chips"></div><div id="c4svg"></div><div class="c4cols" id="c4cols"></div></div></div>
+ <div class="ghint" id="c4hint"></div>
+</section>
+<section class="screen fs" id="s-ship">
+ <div class="plank"><i data-ic="ship"></i> Naval Battle</div>
+ <div class="gbar"><div class="gmsg" id="bmsg"></div><div class="gbtns" id="bact"></div></div>
+ <div class="gplay"><div class="bstage"><div class="bd" id="bE"><div id="bEs"></div><div class="cl" id="bEc"></div></div><div class="bmine"><p class="blbl">Your fleet</p><div class="bd" id="bM"><div id="bMs"></div><div class="cl" id="bMc"></div></div></div></div></div>
+ <div class="ghint" id="bhint"></div>
+</section>
+<section class="screen fs" id="s-tb">
+ <div class="plank" id="tbtitle"></div>
+ <div class="gbar"><div class="gmsg" id="tbtop"></div></div>
+ <div class="gplay"><div id="tbwrap"><canvas id="tbc"></canvas><div class="gflash" id="tbmsg"></div></div></div>
+ <div class="ghint" id="tbhint"></div>
+</section>
+<section class="screen fs" id="s-chess">
+ <div class="plank"><i data-ic="crown"></i> Chess</div>
+ <div class="gbar"><div class="gmsg" id="chmsg"></div><button class="pill sm" id="chres"><i data-ic="x"></i> Resign</button></div>
+ <div class="gplay"><div class="sqb chb" id="chb"></div></div>
+ <div class="ghint"></div>
+</section>
+<section class="screen fs" id="s-ttt">
+ <div class="plank"><i data-ic="x"></i> Tic Tac Toe</div>
+ <div class="gbar"><div class="gmsg" id="ttmsg"></div></div>
+ <div class="gplay"><div class="sqb tb" id="ttb"></div></div>
+ <div class="ghint"></div>
+</section>
+<section class="screen fs" id="s-rps">
+ <div class="plank"><i data-ic="hand"></i> Rock Paper Scissors</div>
+ <div class="gbar"><div class="gmsg" id="rpsmsg"></div></div>
+ <div class="gplay col"><div class="rpsvs"><div class="rpsside"><div class="rpshand" id="rph0"></div><b class="wlbl" id="rpn0"></b></div><div class="vs">VS</div><div class="rpsside"><div class="rpshand" id="rph1"></div><b class="wlbl" id="rpn1"></b></div></div><div class="rpsch" id="rpsch"></div></div>
+ <div class="ghint"></div>
+</section>
+<section class="screen fs" id="s-tug">
+ <div class="plank"><i data-ic="users"></i> Tug of War</div>
+ <div class="gbar"><div class="gmsg" id="tugmsg"></div><div class="gtime" id="tgT"></div></div>
+ <div class="gplay col"><div class="tugarena" id="tgarena"><div class="zl"></div><div class="zr"></div><div class="mid"></div><div class="gnd"></div><div class="tgwrap" id="tgwrap"></div></div><button class="tapbtn" id="tugbtn"><i data-ic="hand"></i> PULL! PULL! PULL!<small>or press SPACE</small></button></div>
+ <div class="ghint"></div>
+</section>
+<!-- MODE SELECT -->
+<section class="screen fs" id="s-mode">
+ <div class="plank"><i data-ic="gamepad-2"></i> <span id="modetitle">Choose a mode</span></div>
+ <p style="margin:0;text-align:center;font-size:1.2rem;color:#1b1b2f">Choose a mode</p>
+ <div id="modegrid"></div>
+</section>
+<section class="screen fs" id="s-mini">
+ <div class="plank" id="mplank"></div>
+ <div class="gbar"><div class="gmsg" id="mmsg"></div></div>
+ <div class="gplay" id="mstage"></div>
+ <div class="ghint"></div>
+</section>
+<section class="screen fs" id="s-mem">
+ <div class="plank"><i data-ic="brain"></i> <span id="memtitle">Memory Pairs</span></div>
+ <div class="gbar"><div class="gmsg" id="memmsg"></div></div>
+ <div class="gplay"><div class="mboard" id="mboard"></div></div>
+ <div class="ghint"></div>
+</section>
+<section class="screen fs" id="s-cat">
+ <div class="plank"><i data-ic="footprints"></i> Cat &amp; Mice</div>
+ <div class="gbar"><div class="gmsg" id="catinfo"></div><div class="gtime" id="cattime"></div></div>
+ <div class="gplay"><div class="field" id="catbox"><canvas id="catc"></canvas><div class="gflash" id="catmsg"></div></div></div>
+ <div class="ghint" id="cathint"></div>
+</section>
+<section class="screen fs" id="s-sling">
+ <div class="plank"><i data-ic="target"></i> Bullseye Slide</div>
+ <div class="gbar"><div class="gmsg" id="slmsg"></div></div>
+ <div class="gplay"><div class="slw" id="slwrap"><canvas id="slc"></canvas></div></div>
+ <div class="ghint"></div>
+</section>
+<section class="screen fs" id="s-sling2">
+ <div class="plank"><i data-ic="target"></i> Sling Puck</div>
+ <div class="gbar"><div class="gmsg" id="sdmsg"></div><div class="gtime" id="sdtime"></div></div>
+ <div class="gplay"><div class="slw" id="sdwrap"><canvas id="sdc"></canvas></div></div>
+ <div class="ghint"></div>
+</section>
+<section class="screen fs" id="s-sw">
+ <div class="plank"><i data-ic="timer"></i> Stop Watcher</div>
+ <div class="gbar"><div class="gmsg" id="swmsg"></div></div>
+ <div class="gplay"><div class="swgrid" id="swgrid"></div></div>
+ <div class="ghint"></div>
+</section>
+<section class="screen fs" id="s-cup">
+ <div class="plank"><i data-ic="dices"></i> Cup Shuffle</div>
+ <div class="gbar"><div class="gmsg" id="cupmsg"></div></div>
+ <div class="gplay col"><div class="cupstage" id="cupstage"></div><div class="cuppicks" id="cuppicks"></div></div>
+ <div class="ghint"></div>
+</section>
+<section class="screen fs" id="s-ludo">
+ <div class="plank"><i data-ic="dices"></i> Ludo</div>
+ <div class="gbar"><div class="gmsg" id="lmsg"></div><div id="ldie" class="dice"></div><button class="pill" id="lroll">Roll</button></div>
+ <div class="gplay"><div class="sqb" id="lboard"></div></div>
+ <div class="ghint"></div>
+</section>
+<section class="screen fs" id="s-bg">
+ <div class="plank"><i data-ic="layout-grid"></i> Backgammon</div>
+ <div class="gbar"><div class="gmsg" id="bgmsg"></div><div id="bgdice" class="dice"></div><button class="pill" id="bgroll">Roll</button><button class="pill" id="bgoff">Bear off</button></div>
+ <div class="gplay"><div class="bgb" id="bgboard"></div></div>
+ <div class="ghint"></div>
+</section>
+<!-- RESULTS -->
+<section class="screen" id="s-res">
+ <div class="center">
+  <h2 class="rainbow" id="restitle"></h2>
+  <div class="rnd" id="ressub"></div>
+  <div class="reslist" id="reslist"></div>
+  <div class="resbar"><button class="bigbtn b-blue" id="menubtn">Menu</button><button class="bigbtn b-org" id="next">Next</button><p class="netnote" id="reswait" hidden>Waiting for the host to continue…</p></div>
+ </div>
+</section>
+
+<!-- FINAL -->
+<section class="screen" id="s-final">
+ <div class="center">
+  <h2 class="rainbow">Party Results</h2>
+  <div class="rnd" id="finsub"></div>
+  <div class="podium" id="podium"></div>
+  <div class="reslist" id="finlist"></div>
+  <div class="resbar"><button class="bigbtn b-blue" id="fmenu">Menu</button><button class="bigbtn b-org" id="again">Race again</button><p class="netnote" id="finwait" hidden>Waiting for the host…</p></div>
+ </div>
+</section>
+</div>
+
+<div id="modal"><div class="panel" id="mbox"></div></div>
+<div id="toast"></div>
+
+<div id="pstrip" style="display:none"></div>
+<script src="js/core.js"></script>
+<script src="js/net.js"></script>
+<script src="js/games/tap.js"></script>
+<script src="js/games/quickdraw.js"></script>
+<script src="js/games/targetpop.js"></script>
+<script src="js/games/darts.js"></script>
+<script src="js/games/connect4.js"></script>
+<script src="js/games/naval.js"></script>
+<script src="js/games/table.js"></script>
+<script src="js/games/chess.js"></script>
+<script src="js/games/tictactoe.js"></script>
+<script src="js/games/rps.js"></script>
+<script src="js/games/cups.js"></script>
+<script src="js/games/stopwatch.js"></script>
+<script src="js/games/bullseye.js"></script>
+<script src="js/games/slingduel.js"></script>
+<script src="js/games/ludo.js"></script>
+<script src="js/games/backgammon.js"></script>
+<script src="js/games/tug.js"></script>
+<script src="js/games/catmice.js"></script>
+<script src="js/games/memory.js"></script>
+<script src="js/games/simon.js"></script>
+<script src="js/games/potato.js"></script>
+<script src="js/games/quickmaths.js"></script>
+<script src="js/games/oddone.js"></script>
+<script src="js/games/countit.js"></script>
+<script src="js/games/colourword.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
