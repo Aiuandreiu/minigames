@@ -63,7 +63,7 @@
 /* the app fills the whole window (UI-RULES.md §1); text and UI scale with the window */
 html{font-size:clamp(10px,min(1.3vw,2.3vh),26px)}
 @media(max-aspect-ratio:1/1){html{font-size:clamp(10px,min(3.5vw,1.85vh),22px)}}
-html,body{margin:0;height:100%;overflow:hidden;color:var(--ink);font-family:var(--font);font-weight:800;touch-action:manipulation;overscroll-behavior:none;background:#fbe3ec url(../assets/bg_landscape.webp) center/cover no-repeat}
+html,body{margin:0;height:100%;overflow:hidden;color:var(--ink);font-family:var(--font);font-weight:800;touch-action:manipulation;overscroll-behavior:none;background:#efd5a8 url(../assets/table.webp) center/cover no-repeat}
 #app{position:fixed;inset:0;overflow:hidden;container-type:size}
 #gback{position:absolute;left:.8rem;top:.8rem;z-index:var(--z-hud)}
 .ic{width:1em;height:1em;flex:none;vertical-align:-.14em}
@@ -124,6 +124,10 @@ input.in:focus{border-color:var(--ink)}
 /* dock (image based) */
 .dockwrap{display:flex;align-items:center;gap:1rem;flex:none}
 .dock{--u:.024rem;position:relative;height:calc(335*var(--u));flex:1;min-width:0;filter:drop-shadow(0 .3rem .4rem var(--shade))}
+.dock>i{position:absolute;top:0;height:100%;background-image:url(../assets/dock.webp);background-repeat:no-repeat}
+.dock .dl{left:0;width:calc(285*var(--u));background-size:calc(1212*var(--u)) 100%;background-position:0 0}
+.dock .dr{right:0;width:calc(112*var(--u));background-size:calc(1212*var(--u)) 100%;background-position:100% 0}
+.dock .dm{left:calc(285*var(--u));right:calc(112*var(--u));background-size:148.71% 100%;background-position:71.8% 0}
 .felt{position:absolute;left:calc(26*var(--u));right:calc(24*var(--u));top:calc(64*var(--u));bottom:calc(52*var(--u));display:flex;gap:.7rem;align-items:center;overflow-x:auto;padding:.2rem .5rem;scrollbar-width:none}
 .pcard{flex:1;min-width:0;position:relative;display:flex;align-items:center;gap:.6rem;background:var(--tint);border:.22rem solid var(--c);border-radius:var(--r-md);padding:.3rem .6rem .3rem .3rem;height:100%;max-height:4.6rem;animation:pop .35s;box-shadow:var(--sh-1)}
 @keyframes pop{from{transform:scale(.6);opacity:0}}
@@ -511,7 +515,7 @@ svg:not(.ic) :is(path,rect,circle,ellipse,line,polyline,polygon)[stroke-width="1
 :root{--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px)}
 /* the wood table covers the whole screen, including behind the clock and the home bar */
 html{background:#e8c896}
-#app{background:#fbe3ec url(../assets/bg_landscape.webp) center/cover no-repeat}
+#app{background:#efd5a8 url(../assets/table.webp) center/cover no-repeat}
 .screen{padding:calc(1.6rem + var(--st)) calc(3rem + var(--sr)) calc(1.4rem + var(--sb)) calc(3rem + var(--sl))}
 #gback{top:calc(.8rem + var(--st));left:calc(.8rem + var(--sl))}
 #toast{bottom:calc(11rem + var(--sb))}
@@ -620,6 +624,19 @@ input.in:focus-visible{border-color:var(--focus)}
 
 /* ===== title screen (Priority 3.2) ===== */
 #s-home{justify-content:center;align-items:center}
+/* illustrated sky: sun rays, two hills, drifting balloons, all CSS */
+.sky{position:absolute;inset:0;overflow:hidden;pointer-events:none;background:linear-gradient(#8fd3ff,#c8ecff 55%,#fff3c9)}
+.sky .rays{position:absolute;left:50%;top:38%;width:220vmax;height:220vmax;margin:-110vmax 0 0 -110vmax;background:repeating-conic-gradient(#ffffff2e 0 6deg,#0000 6deg 15deg);animation:spin 90s linear infinite}
+.sky .hill{position:absolute;border-radius:50%}
+.sky .h1{left:-20%;right:30%;bottom:-38%;height:62%;background:radial-gradient(circle at 50% 0,#8ee07a,#4fbf5c 60%)}
+.sky .h2{left:35%;right:-25%;bottom:-44%;height:66%;background:radial-gradient(circle at 50% 0,#a6ea7c,#5ccb62 60%)}
+.sky .bal{position:absolute;width:3.4rem;height:4.2rem;border-radius:50% 50% 48% 48%;background:radial-gradient(circle at 35% 30%,#fff8,#0000 40%),var(--c);box-shadow:inset -.4rem -.5rem 0 #0002;animation:bob 6s ease-in-out infinite}
+.sky .bal::after{content:"";position:absolute;left:50%;top:100%;width:.12rem;height:4rem;background:#fff9}
+.sky .b1{--c:#ff5c93;left:8%;top:18%}
+.sky .b2{--c:#ffb02e;right:9%;top:12%;animation-delay:-2s;transform:scale(.8)}
+.sky .b3{--c:#3b9cf5;right:22%;top:58%;animation-delay:-4s;transform:scale(.65)}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes bob{50%{translate:0 -1.2rem}}
 .title{position:relative;display:flex;align-items:center;justify-content:center;gap:5rem;flex:1;min-height:0;width:100%}
 .title .logo{font-size:7.5rem;text-align:center}.title .logo small{margin:.6rem auto 0}
 .tmenu{display:flex;flex-direction:column;gap:1.2rem;width:min(26rem,100%)}
@@ -649,7 +666,10 @@ input.in:focus-visible{border-color:var(--focus)}
  .tfriends .bigbtn{font-size:1.25rem;padding:.65rem 1rem}
  .joinrow .in{font-size:1.2rem;padding:.5rem}
  .profchip{top:calc(.8rem + var(--st));right:calc(1rem + var(--sr));font-size:1rem}
+ .sky .bal{width:2.4rem;height:3rem}
+ .sky .h1{bottom:-30%;height:45%}.sky .h2{bottom:-34%;height:48%}
 }
+@media(prefers-reduced-motion:reduce){.sky .rays,.sky .bal{animation:none}}
 
 /* ===== mode cards (Priority 3.3): full-bleed art, title banner, description footer ===== */
 .mcard{padding:0;overflow:hidden;background:var(--c);border:.3rem solid #fff;justify-content:flex-start}
@@ -715,68 +735,3 @@ input.in:focus-visible{border-color:var(--focus)}
 .resbar .bigbtn .ic{flex:none}
 @media(max-aspect-ratio:1/1){.winner b{font-size:1.2rem}.winner .pav{font-size:2.6rem!important}.introcard .facts{gap:.25rem}.introcard .facts>span{font-size:.75rem;padding:.15rem .5rem}}
 @media(prefers-reduced-motion:reduce){.winner{animation:none}}
-
-/* ===== concept restyle: pastel background, light panels, coloured cards ===== */
-html,body,#app{background:#fbe3ec url(../assets/bg_landscape.webp) center/cover no-repeat}
-@media(max-aspect-ratio:1/1){html,body,#app{background-image:url(../assets/bg_portrait.webp)}}
-/* title: a few slow bubbles over the background */
-.bubbles{position:absolute;inset:0;overflow:hidden;pointer-events:none}
-.bubbles i{position:absolute;border-radius:50%;border:.35rem solid #ffffffb0;box-shadow:inset 0 0 0 .15rem #ff9fc455,0 .3rem .8rem #0000000d;animation:bob 7s ease-in-out infinite}
-.bubbles i:nth-child(1){width:5rem;height:5rem;left:9%;top:16%}
-.bubbles i:nth-child(2){width:3rem;height:3rem;right:14%;top:22%;animation-delay:-2s;border-color:#bfeee0c0}
-.bubbles i:nth-child(3){width:4rem;height:4rem;right:24%;bottom:14%;animation-delay:-4s;border-color:#bfe3f7c0}
-.bubbles i:nth-child(4){width:2.2rem;height:2.2rem;left:30%;bottom:22%;animation-delay:-5s}
-@keyframes bob{50%{translate:0 -1.2rem}}
-@media(prefers-reduced-motion:reduce){.bubbles i{animation:none}}
-/* light pills and panels */
-.pill{background:#fff;border:.16rem solid #e9dfe6;box-shadow:0 .25rem 0 #e4d6de,0 .5rem 1rem #9c5a7a1f}
-.room{background:#ffffffd9;border:.14rem solid #efe3ea;text-transform:uppercase}
-#gback,#fback,#mback{background:#3ec1bd;color:#fff;border-color:#fff;box-shadow:0 .25rem 0 #2a9895,0 .5rem 1rem #1a6e6c33}
-#gback .ic,#fback .ic{color:#fff}
-.panel{background:#fffdf8;border-color:#fff}
-/* hub header: Back, Settings and How to Play in one row; the global Back is hidden on the hub */
-body:has(#s-hub.active) #gback{display:none!important}
-.hub-logo{padding-left:0!important}
-/* mode cards */
-.mcard{border:.3rem solid var(--c);box-shadow:0 0 0 .3rem #fff,0 .8rem 1.4rem #8a4a6a26;border-radius:var(--r-xl)}
-.mcard .scene{position:relative}
-.mcard.sel{box-shadow:0 0 0 .3rem #fff,0 0 0 .6rem #ffb02e,0 0 1.8rem .5rem #ffb02e88,0 1rem 1.6rem #8a4a6a33}
-.mcard h3{background:color-mix(in srgb,var(--c) 88%,#000);box-shadow:none;text-shadow:0 .2rem 0 #0003}
-.mch{position:absolute;transform:translateX(-50%);height:auto;pointer-events:none;filter:drop-shadow(0 .3rem .2rem #0002)}
-.mpath{position:absolute;inset:0;width:100%;height:100%}
-.mdie{position:absolute;left:58%;top:10%;width:20%;transform:rotate(-12deg)}.mdie svg{width:100%;height:auto;display:block}
-.mwheel{position:absolute;left:50%;bottom:-34%;width:68%;aspect-ratio:1;transform:translateX(-50%);border-radius:50%;background:radial-gradient(circle,#fff 0 9%,#0000 10%),conic-gradient(#e8514f 0 12.5%,#3b8de8 0 25%,#f0b429 0 37.5%,#3ebd6a 0 50%,#e8514f 0 62.5%,#3b8de8 0 75%,#f0b429 0 87.5%,#3ebd6a 0);border:.5rem solid #b27a45;box-shadow:0 .4rem 0 #8a5a2b,inset 0 0 0 .2rem #fff8}
-.mcard.soon .scene{filter:saturate(.55) brightness(1.02)}
-/* player dock: light panel with a label */
-.dock{height:auto;filter:none;background:#ffffffcc;border:.18rem solid #fff;border-radius:var(--r-lg);box-shadow:0 .5rem 1.2rem #8a4a6a22;padding:1.3rem .7rem .6rem;position:relative}
-.docklbl{position:absolute;left:1rem;top:.3rem;font-size:.7rem;letter-spacing:.08em;color:var(--sub);font-weight:900}
-.felt{position:static;height:4.4rem;padding:0}
-.pcard{background:color-mix(in srgb,var(--c) 10%,#fff);border-width:.2rem;box-shadow:none}
-.pcard .pav{background:#fff;border-radius:50%;box-shadow:0 0 0 .16rem var(--c)}
-.botctl button{background:#fff;border:.14rem solid #e9dfe6;box-shadow:none}
-/* Free Play: coloured tabs on a light tray, coloured game cards, gold preview */
-.tabs{background:#ffffffd9;border:.16rem solid #fff;box-shadow:0 .4rem 1rem #8a4a6a1f}
-.tab{background:var(--tc);color:#fff;border:.16rem solid color-mix(in srgb,var(--tc) 70%,#000);text-shadow:0 .12rem 0 #0004;box-shadow:0 .2rem 0 color-mix(in srgb,var(--tc) 60%,#000)}
-.tab .ic{color:#fff;filter:drop-shadow(0 .12rem 0 #0003)}
-.tab.on{background:var(--tc);box-shadow:0 0 0 .22rem #fff,0 0 0 .4rem var(--tc),0 .4rem .9rem #0003;transform:translateY(-.1rem)}
-.gcard{background:color-mix(in srgb,var(--gc) 14%,#fff);border:.24rem solid color-mix(in srgb,var(--gc) 75%,#fff);box-shadow:0 .4rem 0 color-mix(in srgb,var(--gc) 30%,#fff),0 .6rem 1rem #8a4a6a1a}
-.gcard.sel{border-color:#ffb02e;box-shadow:0 0 0 .25rem #ffe2a6,0 0 1.2rem .3rem #ffb02e99}
-.gcard small{color:color-mix(in srgb,var(--gc) 45%,#333)}
-.preview{background:#fff9ea;border:.25rem solid #f1c96b;box-shadow:0 0 0 .25rem #fff,0 .6rem 1.4rem #8a4a6a26}
-.fsearch{border-color:#efdbe4}
-@media(max-aspect-ratio:1/1){
- .dock{padding:1.1rem .4rem .4rem}.docklbl{left:.6rem;top:.2rem;font-size:.6rem}.felt{height:3.4rem}
- .hubright .btns{flex-direction:row;flex-wrap:wrap;justify-content:flex-end}
- .hubtop{padding-left:0!important}
- .tab{border-width:.12rem}
-}
-/* mode cards keep the concept's portrait shape: the art is as tall as the space allows, at most 1.15 x the card width */
-.cards{container-type:size;align-items:center}
-.mcard .scene{flex:none;height:min(calc((100cqw - 3*1.8rem)/4*1.15),calc(100cqh - 10.5rem))}
-@media(max-aspect-ratio:1/1){.mcard .scene{height:min(calc((100cqw - .8rem)/2*1.05),calc((100cqh - .8rem)/2 - 4.2rem))}}
-@media(min-aspect-ratio:1/1){
- .hub-logo .logo{font-size:3.5rem}
- #s-hub .go,#s-free .go{width:8.4rem;height:8rem}
- .mfoot p{font-size:.9rem;min-height:0}
- .mcard .scene{height:min(calc((100cqw - 3*1.8rem)/4*1.15),calc(100cqh - 8.6rem))}
-}

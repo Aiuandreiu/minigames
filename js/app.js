@@ -9,19 +9,11 @@ $('#logo1').innerHTML=$('#logo2').innerHTML=rainbow('PARTY')+'<br>'+rainbow('WOR
 const raceList=()=>Games.party(online());
 const ITEMS_N=Games.items().length;
 const MODES=[
- {id:'board',t:'Board Party',s:'Roll the dice, race round the board and play a minigame every turn.',meta:['users','2–4'],meta2:['clock','20–40 min'],c:'#e89a16',tint:'#fff0d0',soon:1,art:['linear-gradient(#e4f7c2,#a9df86)',[['flag',14,14,1.6],['star',86,14,1.6]]]},
- {id:'team',t:'Team Trials',s:'Pair up for co-op and team-versus challenges.',meta:['users','4'],meta2:['clock','10–20 min'],c:'#3b8de8',tint:'#e3f1fd',soon:1,art:['linear-gradient(#cfeaff,#a3d2f5)',[['sparkles',14,14,1.6],['swords',86,14,1.6]]]},
- {id:'roulette',t:'Party Roulette',s:'Minigames back to back in a random order. Points add up to crown a winner!',meta:['users','1–8'],meta2:['clock','~15 min'],c:'#2fa95a',tint:'#e1f6e8',art:['linear-gradient(#d4f6c4,#a4e5b0)',[['star',14,14,1.6],['timer',86,14,1.6]]]},
- {id:'free',t:'Free Play',s:'Pick any minigame and play it as often as you like.',meta:['users','1–8'],meta2:['gamepad-2',ITEMS_N+' games'],c:'#d63f93',tint:'#fde4f1',art:['linear-gradient(#fbd3ea,#f2aad6)',[['flag',14,14,1.6],['trophy',86,14,1.6],['dices',14,86,1.6],['target',86,86,1.6]]]},
+ {id:'board',t:'Board Party',s:'Roll the dice, race round the board and play a minigame every turn.',meta:['users','2–4'],meta2:['clock','20–40 min'],c:'#e89a16',tint:'#fff0d0',soon:1,art:['linear-gradient(#ffe5a8,#ffd08a)',[['map',50,52,5.4],['dices',80,22,2.2],['flag',20,26,1.8]]]},
+ {id:'team',t:'Team Trials',s:'Pair up for co-op and team-versus challenges.',meta:['users','4'],meta2:['clock','10–20 min'],c:'#3b8de8',tint:'#e3f1fd',soon:1,art:['linear-gradient(#cfeaff,#a3d2f5)',[['users-round',50,52,5.4],['swords',82,24,2],['sparkles',18,26,1.8]]]},
+ {id:'roulette',t:'Party Roulette',s:'Minigames back to back in a random order. Points add up to crown a winner!',meta:['users','1–8'],meta2:['clock','~15 min'],c:'#2fa95a',tint:'#e1f6e8',art:['linear-gradient(#d4f6c4,#a4e5b0)',[['ferris-wheel',50,52,5.4],['timer',82,24,2.2],['star',18,26,1.8]]]},
+ {id:'free',t:'Free Play',s:'Pick any minigame and play it as often as you like.',meta:['users','1–8'],meta2:['gamepad-2',ITEMS_N+' games'],c:'#d63f93',tint:'#fde4f1',art:['linear-gradient(#fbd3ea,#f2aad6)',[['gamepad-2',50,50,5.4],['trophy',82,24,2],['flag',18,24,1.8],['dices',20,78,1.8],['target',82,78,1.8]]]},
 ];
-// mode card art: drawn scenes with the game's own characters (poses: 0 wave, 2 stand, 3 fist, 5 cheer, 7 peace, 9 thumbs up)
-const CH={r:'#e8514f',b:'#3b8de8',g:'#3ebd6a',y:'#f0b429'};
-const chr=(c,pose,x,b,w,flip)=>{const u=poseURL(pose,CH[c]);return u?`<img class="mch" alt="" src="${u}" style="left:${x}%;bottom:${b}%;width:${w}%${flip?';transform:translateX(-50%) scaleX(-1)':''}">`:''};
-const MODE_ART={
- board:()=>`<svg class="mpath" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M-5 70 C20 60 15 45 45 45 S85 35 70 20 S95 8 105 8" fill="none" stroke="#fff6e0" stroke-width="12" stroke-linecap="round"/><path d="M-5 70 C20 60 15 45 45 45 S85 35 70 20 S95 8 105 8" fill="none" stroke="#f3c97a" stroke-width="12" stroke-dasharray="1 7"/></svg><span class="mdie">${dieSVG(5)}</span>${chr('y',0,78,-2,34,1)}${chr('g',3,57,-2,36)}${chr('b',2,37,-2,38)}${chr('r',0,17,-2,40)}`,
- team:()=>`${chr('y',5,20,-2,40)}${chr('y',7,40,-2,42)}${chr('g',5,62,-2,42,1)}${chr('g',9,82,-2,40,1)}`,
- roulette:()=>`${chr('r',5,15,24,32)}${chr('b',5,38,32,32)}${chr('g',5,62,32,32,1)}${chr('y',5,85,24,32,1)}<span class="mwheel"></span>`,
- free:()=>`${chr('b',9,50,-2,74)}`};
 // ---- modals
 const DIFFNOTE={easy:'Bots are slow, sloppy and forgetful. Good for little ones.',normal:'Bots play a fair, balanced game.',hard:'Bots react fast, aim true, remember everything and think ahead.'};
 if(store('vib')===false)S.vib=false;
@@ -55,7 +47,7 @@ $('#profile').onclick=e=>{if(e.target.id==='profile')closeProfile()};
 $('#profile').onkeydown=e=>{if(e.key==='Escape'){e.stopPropagation();closeProfile()}else if(e.key==='Enter'&&e.target.id==='name')closeProfile()};
 $('#name').oninput=renderChip;
 renderPick();renderChip();
-POSE.img.addEventListener('load',()=>{POSE.url={};renderPick();renderChip();if($('#s-hub').classList.contains('active'))renderCards();if(S.players.length){renderDocks();const a=$('.screen.active');if(a&&a.classList.contains('fs')&&a.id!=='s-mode')renderStrip()}});
+POSE.img.addEventListener('load',()=>{POSE.url={};renderPick();renderChip();if(S.players.length){renderDocks();const a=$('.screen.active');if(a&&a.classList.contains('fs')&&a.id!=='s-mode')renderStrip()}});
 $('#avs').onclick=e=>{const a=e.target.closest('.av');if(!a)return;S.pose=+a.dataset.i;renderPick();renderChip()};
 $('#cols').onclick=e=>{const c=e.target.closest('.cs');if(!c)return;S.col=+c.dataset.i;renderPick();renderChip()};
 // the first time, pick a name and character before playing
@@ -90,7 +82,7 @@ function renderDocks0(){
 function openHub(){clearT();if(isHost()){N.inRun=false;toAll({t:'hub'})}S.players.forEach(p=>p.score=0);S.from='hub';renderCards();renderDocks();show('s-hub')}
 function renderCards(){keepFocus(renderCards0)}
 function renderCards0(){
-  $('#cards').innerHTML=MODES.map(m=>`<div class="mcard${m.soon?' soon':''}${S.sel===m.id?' sel':''}" data-id="${m.id}" role="button" tabindex="0" aria-pressed="${S.sel===m.id}"${m.soon?' aria-disabled="true"':''} style="--c:${m.c};--tint:${m.tint}">${scene(m.art[0],m.art[1],MODE_ART[m.id])}${m.soon?`<span class="mlock">${ic('lock')} COMING SOON</span>`:''}<h3>${m.t}</h3><div class="mfoot"><p>${m.s}</p><span class="mmeta">${ic(m.meta[0])} ${m.meta[1]}<span>·</span>${ic(m.meta2[0])} ${m.meta2[1]}</span></div></div>`).join('');
+  $('#cards').innerHTML=MODES.map(m=>`<div class="mcard${m.soon?' soon':''}${S.sel===m.id?' sel':''}" data-id="${m.id}" role="button" tabindex="0" aria-pressed="${S.sel===m.id}"${m.soon?' aria-disabled="true"':''} style="--c:${m.c};--tint:${m.tint}">${scene(...m.art)}${m.soon?`<span class="mlock">${ic('lock')} COMING SOON</span>`:''}<h3>${m.t}</h3><div class="mfoot"><p>${m.s}</p><span class="mmeta">${ic(m.meta[0])} ${m.meta[1]}<span>·</span>${ic(m.meta2[0])} ${m.meta2[1]}</span></div></div>`).join('');
   $('#hubgo').classList.toggle('off',!!MODES.find(x=>x.id===S.sel).soon)}
 $('#cards').onclick=e=>{const c=e.target.closest('.mcard');if(!c||guestBlock())return;const m=MODES.find(x=>x.id===c.dataset.id);
   if(m.soon)return toast(m.t+' is coming soon!');if(S.sel===m.id)return startHub();S.sel=m.id;renderCards()};
@@ -99,7 +91,7 @@ $('#hubgo').onclick=()=>{if(guestBlock())return;const m=MODES.find(x=>x.id===S.s
 
 // ---- free play
 // [filter, icon, label, colour, short label for phones]
-const TABS=[['all','layout-grid','All','#f39a1e','All'],['ffa','users','Free-for-All','#3d86e6','Free'],['1v3','users','1 vs 3','#22aeb0','1v3'],['2v2','users-round','2 vs 2','#3aae4c','2v2'],['duel','swords','Duel','#e2474c','Duel'],['fav','star','Favorites','#f1b316','Favs'],['recent','history','Recent','#8a5ae6','Last']];
+const TABS=[['all','layout-grid','All','#f3e6c9','All'],['ffa','users','Free-for-All','#d9ecfc','Free'],['1v3','users','1 vs 3','#fdf0c4','1v3'],['2v2','users-round','2 vs 2','#d6f1de','2v2'],['duel','swords','Duel','#fbd9d9','Duel'],['fav','star','Favorites','#f3e6c9','Favs'],['recent','history','Recent','#e6defa','Last']];
 // recently played Free Play cards, newest first (saved on this device)
 S.recent=store('recent')||[];
 const markPlayed=q=>{const ids=[...new Set(q.map(g=>(ITEMS.find(it=>it.members.includes(g))||{}).id).filter(Boolean))];if(!ids.length)return;S.recent=[...ids,...S.recent.filter(x=>!ids.includes(x))].slice(0,8);store('recent',S.recent)};
@@ -111,8 +103,6 @@ function itemFacts(it){const ms=it.members,mn=Math.min(...ms.map(m=>m.players.mi
 // why the selected card can't be played right now, if it can't
 const whyNot=it=>{if(online()&&!it.online)return it.title+' can only be played solo for now. Leave the room to play it with bots.';const ms=it.members.filter(m=>!Games.blocker(m,{online:online()}));return ms.length?'':Games.blocker(it.members[0],{online:online()})};
 const ITEMS=Games.items();
-// a card's colour: the first colour in its art background
-const artCol=it=>(String(it.art[0]).match(/#[0-9a-f]{3,6}\b/i)||['#e8b04a'])[0];
 function openFree(){clearT();if(isHost()){N.inRun=false;toAll({t:'hub',free:1})}S.from='free';if(!ITEMS.find(x=>x.id===S.gsel))S.gsel=ITEMS[0].id;
   $('#fsub').textContent=isGuest()?'The host picks the game • '+S.players.length+' Players':'Choose any game to play! • '+S.players.length+' Players • '+diffName()+' bots';
   renderFree();renderDocks();show('s-free')}
@@ -126,7 +116,7 @@ function renderFree0(){
   const solo=it=>online()&&!it.online;
   // re-rendering the grid would jump back to the top: keep the scroll position
   const gy=$('#ggrid').scrollTop;
-  $('#ggrid').innerHTML=list.length?list.map(it=>`<div class="gcard${S.gsel===it.id?' sel':''}${solo(it)?' solo':''}" data-id="${it.id}" style="--gc:${artCol(it)}" role="button" tabindex="0" aria-pressed="${S.gsel===it.id}"${solo(it)?' aria-disabled="true"':''}>${solo(it)?'<span class="ribbon">SOLO ONLY</span>':''}${S.favs.includes(it.id)?`<span class="fav">${ic('star')}</span>`:''}${scene(...it.art)}<h4>${it.title}</h4><small>${ic(CATEGORIES[it.categories[0]].icon)} ${it.members.length>1?it.members.length+' modes':CATEGORIES[it.categories[0]].label}</small></div>`).join(''):`<p class="gempty">${q?`No games match “${esc(S.q.trim())}”.`:S.filter==='recent'?'Games you play show up here.':S.filter==='fav'?'Tap ☆ Add to favorites on a game to keep it here.':'No games here yet.'}</p>`;
+  $('#ggrid').innerHTML=list.length?list.map(it=>`<div class="gcard${S.gsel===it.id?' sel':''}${solo(it)?' solo':''}" data-id="${it.id}" role="button" tabindex="0" aria-pressed="${S.gsel===it.id}"${solo(it)?' aria-disabled="true"':''}>${solo(it)?'<span class="ribbon">SOLO ONLY</span>':''}${S.favs.includes(it.id)?`<span class="fav">${ic('star')}</span>`:''}${scene(...it.art)}<h4>${it.title}</h4><small>${ic(CATEGORIES[it.categories[0]].icon)} ${it.members.length>1?it.members.length+' modes':CATEGORIES[it.categories[0]].label}</small></div>`).join(''):`<p class="gempty">${q?`No games match “${esc(S.q.trim())}”.`:S.filter==='recent'?'Games you play show up here.':S.filter==='fav'?'Tap ☆ Add to favorites on a game to keep it here.':'No games here yet.'}</p>`;
   $('#ggrid').scrollTop=gy;
   const g=ITEMS.find(x=>x.id===S.gsel)||ITEMS[0],fv=S.favs.includes(g.id);
   $('#preview').innerHTML=`<h5>GAME PREVIEW</h5>${scene(...g.art)}<h4 style="margin:0;font-size:1.5rem">${g.title}</h4><div>Difficulty: <span class="stars" role="img" aria-label="${g.difficulty} of 3">${[1,2,3].map(i=>ic('star',1.1).replace('class="ic"',i>g.difficulty?'class="ic off"':'class="ic"')).join('')}</span></div>${(f=>`<div class="facts"><span title="Players">${ic('users')} ${f.players}</span><span title="Length">${ic('clock')} ${f.time}</span><span title="Where">${ic(g.online?'wifi':'bot')} ${f.where}</span><span class="inputs" title="Works with">${f.inputs.map(([d,k])=>kp(k,1.5).replace('class="kp"',`class="kp" aria-label="${d}"`)).join('')}</span></div>`)(itemFacts(g))}<div class="ctl">${g.members.length>1?`${ic(g.controls.icon)}<span>${g.members.map(m=>m.group.mode).join(' · ')}</span>`:promptHTML(controlPrompt(g))}</div><p>${g.description}</p>${whyNot(g)?`<p class="whynot">${ic('lock')} ${whyNot(g)}</p>`:''}<button class="pill sm" id="favbtn">${ic('star').replace('class="ic"',fv?'class="ic f"':'class="ic"')} ${fv?'Favorited':'Add to favorites'}</button>`;
@@ -149,7 +139,6 @@ function openModes(it){clearT();S.modeItem=it;$('#modetitle').textContent=it.tit
   show('s-mode')}
 $('#modegrid').onclick=e=>{const c=e.target.closest('.mcd');if(!c)return;const m=S.modeItem.members[+c.dataset.i];{const why=Games.blocker(m,{online:online()});if(why)return toast(why)}go([m])};
 $('#fback').onclick=openHub;
-$('#hubback').onclick=()=>$('#gback').click();
 $('#gback').onclick=()=>{const id=$('.screen.active').id;
   if(online()){if(id==='s-hub'||id==='s-free'||isGuest())return openModal('room');clearT();setNetStatus('');return S.from==='free'?openFree():openHub()}
   if(id==='s-hub'){clearT();show('s-home')}else if(id==='s-free')openHub();else{clearT();S.from==='free'?openFree():openHub()}};
