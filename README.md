@@ -6,7 +6,6 @@ A party of quick minigames for phones and computers. Play solo against bots, or 
 
 ## How it is built
 - Plain HTML, CSS and JavaScript. No build step: `index.html` loads `js/core.js`, `js/net.js`, one file per game in `js/games/`, then `js/app.js`.
-- `UI-RULES.md`: the layout rules every minigame follows.
 - Online rooms: peer-to-peer with [PeerJS](https://peerjs.com/) (its free public server only introduces the devices). The host's device runs the room.
 - Offline support: `sw.js` (service worker) and `manifest.webmanifest`.
 
