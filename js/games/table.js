@@ -10,10 +10,15 @@ async function tableGame(kind,done){
   const cv=$('#tbc'),ctx=cv.getContext('2d');
   $('#s-tb').style.setProperty('--tbbg',pong?'#ffb347':'#8d7df2');
   $('#tbtitle').innerHTML=`<i data-ic="${pong?'circle-dot':'zap'}"></i> ${pong?'Ping Pong':'Air Hockey'}`;hydrate();
-  let winnerLast=0,sc=[0,0],st='ready',tm=1.4,over=false,first=Math.random()<.5?0:1,n=0,fin=null,held=false,tg=[0,0],last=0,acc=0,botT=0,botG=[BW-130,BH/2],botBias=0,botSp=1500,botErr=0,botMiss=0,winner=-1;
+  let hq=0,winnerLast=0,sc=[0,0],st='ready',tm=1.4,over=false,first=Math.random()<.5?0:1,n=0,fin=null,held=false,tg=[0,0],last=0,acc=0,botT=0,botG=[BW-130,BH/2],botBias=0,botSp=1500,botErr=0,botMiss=0,winner=-1;
   // hockey bot, re-rolled after every touch: shot speed, goalkeeping error and the chance it deliberately mis-hits
   const rollBot=()=>{const r=Math.random();botSp=lvl(r<.8?rnd(200,600):rnd(600,900),r<.5?rnd(220,600):r<.88?rnd(600,1000):rnd(1000,1500),r<.3?rnd(800,1100):rnd(1100,1550));botErr=gauss()*lvl(150,95,35);botMiss=Math.random()<lvl(.65,.42,.12)?(Math.random()<.5?-1:1)*rnd(55,100):0};
-  const msg=t=>$('#tbmsg').textContent=t,hud=()=>pl.forEach((p,i)=>chipTag(p,chipOf(COL[i][0]),sc[i]+(sc[i]===1?' point':' points')));
+  // online vs another person: each side sees itself on the left. The pair's first player runs the ball and the score
+  // (auth) and sends them ~30 times a second; both send their own paddle. The other side's view is mirrored (x → BW-x).
+  const net=online()&&!owned(opp),auth=!net||(myPair()||[me.id])[0]===me.id;let rt=null,txT=0;
+  const human=q=>pl[q].me||!owned(pl[q]);
+  const msgN=(t,youT,pid)=>{$('#tbmsg').textContent=pid===me.id?youT:t;if(net&&auth)netSend('tm',{t,youT,pid})};
+  const msg=t=>msgN(t,t),hud=()=>pl.forEach((p,i)=>chipTag(p,chipOf(COL[i][0]),sc[i]+(sc[i]===1?' point':' points')));
   msg('Get ready!');$('#tbtop').textContent=`First to ${WIN} ${pong?'points':'goals'} wins`;$('#tbhint').textContent=pong?'Press & hold to move · flick to hit — flick speed sets the distance':'Press & hold to move · flick to shoot';
   const rk=[0,1].map(i=>({x:i?BW-110:110,y:BH/2,vx:0,vy:0,h:[]}));
   const ball={x:BW/2,y:BH/2,z:0,vx:0,vy:0,vz:0,h:0,b:0,sp:0,ang:0};
@@ -41,7 +46,7 @@ async function tableGame(kind,done){
     if(sc[w]>=WIN){over=true;winner=w;msg(pl[w].name+' wins '+sc[w]+'–'+sc[1-w]+'!')}else msg(pl[w].name+' scores'+(why?' · '+why:''))};
   const newPoint=lose=>{
     if(pong){const sv=(first+n)%2;n++;ball.h=sv;ball.b=0;ball.x=sv?BW-110:BW/4;ball.y=sv?BH/2+rnd(-90,90):BH/2;ball.z=30;ball.vx=ball.vy=ball.vz=ball.sp=0;trail.length=0;
-      if(pl[sv].me){ball.h=1;st='hold';msg('Your serve! Hit the ball')}else{st='ready';tm=1;msg(pl[sv].name+' serves')}}
+      if(human(sv)){ball.h=1-sv;st='hold';hq=sv;msgN(pl[sv].name+' serves','Your serve! Hit the ball',pl[sv].id)}else{st='ready';tm=1;msg(pl[sv].name+' serves')}}
     else{ball.x=lose===0?BW*.25:BW*.75;ball.y=BH/2;ball.vx=ball.vy=0;trail.length=0;botBias=rnd(-70,70);rollBot();st='ready';tm=.9;msg('')}};
   const launch=()=>{if(pong){const sv=ball.h,T=(VZ+Math.sqrt(VZ*VZ+2*GR*ball.z))/GR,tx=sv?rnd(BW/2-330,BW/2-150):rnd(BW/2+150,BW/2+330),ty=rnd(90,BH-90);
       ball.vx=(tx-ball.x)/T;ball.vy=(ty-ball.y)/T;ball.vz=VZ}
@@ -53,7 +58,7 @@ async function tableGame(kind,done){
     b.b++;if(b.b>=2)point(b.h,'')};
   const hit=q=>{const r=rk[q],b=ball,dir=q?-1:1;b.z=Math.max(b.z,20);let vz=VZ,vx,vy;
     // pong bot placement: easy plays safe to the middle but sprays, hard goes deep into the corners and rarely misses
-    const bot=!pl[q].me,er=lvl(85,55,22),tx=lvl(rnd(180,BW/2-100),rnd(90,BW/2-80),rnd(80,190))+gauss()*er,ty=(S.diff==='hard'?(Math.random()<.5?rnd(70,150):rnd(BH-150,BH-70)):rnd(80,BH-80))+gauss()*er;
+    const bot=!human(q),er=lvl(85,55,22),tx=lvl(rnd(180,BW/2-100),rnd(90,BW/2-80),rnd(80,190))+gauss()*er,ty=(S.diff==='hard'?(Math.random()<.5?rnd(70,150):rnd(BH-150,BH-70)):rnd(80,BH-80))+gauss()*er;
     if(!bot){vx=r.vx*.85;vy=r.vy*.85;if(vx*dir<330)vx=330*dir;const sp=Math.hypot(vx,vy);if(sp>1350){vx*=1350/sp;vy*=1350/sp}buzz()}
     for(let i=0;i<4;i++){
       if(bot){const T=(vz+Math.sqrt(vz*vz+2*GR*b.z))/GR;vx=(tx-b.x)/T;vy=(ty-b.y)/T}
@@ -66,9 +71,9 @@ async function tableGame(kind,done){
     return[x,y]};
   const stepPong=dt=>{
     if(!held)moveR(0,rk[0].x,rk[0].y,0,dt);else moveR(0,tg[0],tg[1],3000,dt);
-    botT-=dt;if(botT<=0){botT=lvl(.2,.08,.05);botG=(st==='play'&&ball.h===0)?predict():[BW-130,BH/2];if(S.diff==='easy')botG=[botG[0]+gauss()*30,botG[1]+gauss()*45]}
-    moveR(1,botG[0],botG[1],lvl(1150,1900,2600),dt);
-    if(st==='hold'){if(Math.hypot(ball.x-rk[0].x,ball.y-rk[0].y)<R+BR+2){hit(0);st='play';msg('')}return}
+    if(net)moveR(1,rt?rt[0]:rk[1].x,rt?rt[1]:rk[1].y,3000,dt);else{botT-=dt;if(botT<=0){botT=lvl(.2,.08,.05);botG=(st==='play'&&ball.h===0)?predict():[BW-130,BH/2];if(S.diff==='easy')botG=[botG[0]+gauss()*30,botG[1]+gauss()*45]}
+    moveR(1,botG[0],botG[1],lvl(1150,1900,2600),dt)}
+    if(st==='hold'){if(Math.hypot(ball.x-rk[hq].x,ball.y-rk[hq].y)<R+BR+2){hit(hq);st='play';msg('')}return}
     if(st!=='play')return;
     const b=ball,px=b.x,tn=b.sp*.6*dt,cs=Math.cos(tn),sn=Math.sin(tn),dr=Math.exp(-.3*dt);
     {const nx=b.vx*cs-b.vy*sn;b.vy=b.vx*sn+b.vy*cs;b.vx=nx}b.vx*=dr;b.vy*=dr;b.sp*=Math.exp(-.25*dt);b.ang+=b.sp*28*dt;
@@ -92,7 +97,7 @@ async function tableGame(kind,done){
     moveR(1,hc[0],hc[1],hc[2],dt)};
   const stepHockey=dt=>{
     if(!held)moveR(0,rk[0].x,rk[0].y,0,dt);else moveR(0,tg[0],tg[1],3000,dt);
-    botHockey(dt);
+    if(net)moveR(1,rt?rt[0]:rk[1].x,rt?rt[1]:rk[1].y,3000,dt);else botHockey(dt);
     if(st!=='play')return;
     const u=ball;u.x+=u.vx*dt;u.y+=u.vy*dt;const f=Math.exp(-.7*dt),s0=Math.hypot(u.vx,u.vy);if(s0>0){const s1=Math.max(0,s0-40*dt)*f;u.vx*=s1/s0;u.vy*=s1/s0}
     const wl=()=>{if(u.y<PR){u.y=PR;u.vy=Math.abs(u.vy)*.92}else if(u.y>BH-PR){u.y=BH-PR;u.vy=-Math.abs(u.vy)*.92}
@@ -112,7 +117,18 @@ async function tableGame(kind,done){
         const vn=(u.vx-r.vx)*nx+(u.vy-r.vy)*ny;if(vn<0){u.vx-=1.45*vn*nx;u.vy-=1.45*vn*ny;{const tx=-ny,ty=nx,vt=(u.vx-r.vx)*tx+(u.vy-r.vy)*ty;u.vx-=vt*.1*tx;u.vy-=vt*.1*ty}if(q===0)buzz();else rollBot()}}}
     wl();const sp=Math.hypot(u.vx,u.vy);if(sp>2400){u.vx*=2400/sp;u.vy*=2400/sp}};
   // ----- main step
-  const step=dt=>{
+  // the side that isn't auth only moves the paddles and glides the ball along between updates
+  const stepView=dt=>{if(!held)moveR(0,rk[0].x,rk[0].y,0,dt);else moveR(0,tg[0],tg[1],3000,dt);
+    moveR(1,rt?rt[0]:rk[1].x,rt?rt[1]:rk[1].y,3000,dt);
+    if(st==='play'){ball.x+=ball.vx*dt;ball.y+=ball.vy*dt;if(pong){ball.vz-=GR*dt;ball.z=Math.max(0,ball.z+ball.vz*dt)}}
+    if(over){tm-=dt;if(tm<=0)fin&&fin()}};
+  const snap=()=>({x:ball.x,y:ball.y,z:ball.z,vx:ball.vx,vy:ball.vy,vz:ball.vz,h:ball.h,sp:ball.sp,st,sc,over,w:winner});
+  if(net){netOn('tr',(q,d)=>{if(q===opp)rt=[BW-d[0],d[1]]});
+    netOn('tm',(q,d)=>{if(!auth)$('#tbmsg').textContent=d.pid===me.id?d.youT:d.t});
+    netOn('tb',(q,d)=>{if(auth||over)return;Object.assign(ball,{x:BW-d.x,y:d.y,z:d.z,vx:-d.vx,vy:d.vy,vz:d.vz,h:1-d.h,sp:-d.sp});st=d.st;
+      if(d.sc[0]!==sc[1]||d.sc[1]!==sc[0]){sc=[d.sc[1],d.sc[0]];hud()}
+      if(d.over){over=true;winner=1-d.w;st='pause';tm=1.5}})}
+  const step=dt=>{if(!auth)return stepView(dt);
     if(st==='ready'){tm-=dt;if(tm<=0)launch()}
     else if(st==='pause'){tm-=dt;if(tm<=0){if(over)return fin&&fin();newPoint(winnerLast)}}
     pong?stepPong(dt):stepHockey(dt)};
@@ -150,12 +166,12 @@ async function tableGame(kind,done){
     ctx.fillStyle='#2b2b46';ctx.strokeStyle=OL;ctx.lineWidth=LK;ctx.beginPath();ctx.arc(u.x,u.y,PR,0,7);ctx.fill();ctx.stroke();
     ctx.strokeStyle='#6c6c92';ctx.lineWidth=LM;ctx.beginPath();ctx.arc(u.x,u.y,PR*.55,0,7);ctx.stroke()};
   const draw=()=>{ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);setT();ctx.lineJoin='round';ctx.lineCap='round';pong?drawPong():drawHockey()};
-  const frame=t=>{S.raf=requestAnimationFrame(frame);lay();const dt=Math.min(.05,(t-(last||t))/1000);last=t;acc+=dt;while(acc>=STEP){step(STEP);acc-=STEP}
+  const frame=t=>{S.raf=requestAnimationFrame(frame);lay();if(net&&t-txT>33){txT=t;netSend('tr',[rk[0].x,rk[0].y]);if(auth)netSend('tb',snap())}const dt=Math.min(.05,(t-(last||t))/1000);last=t;acc+=dt;while(acc>=STEP){step(STEP);acc-=STEP}
     if(st==='play'&&(pong||Math.hypot(ball.vx,ball.vy)>90)){trail.push([ball.x,ball.y,ball.z||0]);if(trail.length>16)trail.shift()}else if(trail.length)trail.shift();
     draw()};
   const stop=()=>{cancelAnimationFrame(S.raf);cv.onpointerdown=cv.onpointermove=cv.onpointerup=cv.onpointercancel=null};
   onCleanup(stop);
-  show('s-tb');stripDuel(pl);hud();lay();newPoint(Math.random()<.5?0:1);tm=1.4;msg('Get ready!');
+  show('s-tb');stripDuel(pl);hud();lay();if(auth){newPoint(Math.random()<.5?0:1);tm=1.4;msg('Get ready!')}else st='ready';
   S.raf=requestAnimationFrame(frame);
   await new Promise(r=>fin=r);stop();
   await sleep(300);
@@ -164,12 +180,12 @@ async function tableGame(kind,done){
 
 const thPong=()=>TH(`<rect x="36" y="62" width="10" height="26" rx="5" fill="#d9a066" ${sk(4)}/><circle cx="40" cy="40" r="25" fill="#ef4b4b" ${sk(4)}/><circle cx="76" cy="70" r="9" fill="#fff" ${sk(2.5)}/>`);
 const thHockey=()=>TH(`<circle cx="40" cy="42" r="26" fill="#3a78f0" ${sk(4)}/><circle cx="40" cy="42" r="12" fill="#9bbcff" ${sk(2.5)}/><circle cx="76" cy="72" r="11" fill="#2b2b46" ${sk(2.5)}/>`);
-registerGame({id:'pong',title:'Ping Pong',category:'duel',difficulty:2,players:{min:2,max:2},duration:120,
+registerGame({id:'pong',title:'Ping Pong',category:'duel',difficulty:2,players:{min:2,max:2},duration:120,modes:{online:true},
   description:'2 players only! Hold and drag to move your paddle. The direction of your flick aims the ball and its speed sets the distance. First to 5 wins.',
   controls:{icon:'hand',touch:'Hold & drag to move your paddle, flick to hit.'},
   run:pingPong,
   art:['#ffb347',[],()=>bn('pong')]});
-registerGame({id:'hockey',title:'Air Hockey',category:'duel',difficulty:2,players:{min:2,max:2},duration:120,
+registerGame({id:'hockey',title:'Air Hockey',category:'duel',difficulty:2,players:{min:2,max:2},duration:120,modes:{online:true},
   description:'2 players only! Hold and drag your mallet and flick the puck into the other goal. A faster flick sends the puck further. First to 5 goals wins.',
   controls:{icon:'hand',touch:'Hold & drag to move your mallet, flick to shoot.'},
   run:airHockey,

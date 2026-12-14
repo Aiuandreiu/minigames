@@ -11,6 +11,10 @@ async function slingDuel(done){
 
   const ld=[null,null];let aim=[null,null],dpr=1,k=1,ox=0,oy=0,LK=5,LM=3,LS=2,acc=0,last=0,over=false,trail=[],el=0,empt=[0,0],endRes=null,fin=false,lastRow=0;
   const msg=t=>$('#sdmsg').textContent=t;
+  // online vs another person: each side sees its own half at the bottom (the other view is turned 180°). The pair's first
+  // player runs the pucks (auth) and sends them ~30 times a second; the other side sends what it does with its own pucks.
+  const net=online()&&!owned(opp),auth=!net||(myPair()||[me.id])[0]===me.id;let txT=0;
+  const tell=(k,u,a)=>{if(net&&!auth)netSend('sv',{k,i:pk.indexOf(u),x:u.x,y:u.y,a})};
   const rows=()=>pl.forEach((p,i)=>chipTag(p,chipOf(col[i]),cnt(i)+' left'));
   const lay=()=>{const f=fitCanvas(cv,BW,BH);if(f)({dpr,k,ox,oy,LK,LM,LS}=f)};
   const toL=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left-ox)/k,(e.clientY-r.top-oy)/k]};
@@ -43,9 +47,11 @@ async function slingDuel(done){
     for(const u of pk){const c=col[u.o],gr=!u.held&&side(u)===0&&Math.hypot(u.vx,u.vy)<80&&!fin;
       if(gr){ctx.strokeStyle='#ffd23f';ctx.lineWidth=LM;ctx.beginPath();ctx.arc(u.x,u.y,PR+8,0,7);ctx.stroke()}
       drawPuck(ctx,u.x,u.y,PR,c,LK,LM)}};
-  const finish=w=>{if(fin)return;fin=true;endRes&&endRes(w)};
+  const finish=w=>{if(fin)return;fin=true;if(net&&auth)netSend('sb',snap(w));endRes&&endRes(w)};
+  const snap=w=>({p:pk.map(u=>[u.o,u.x,u.y,u.vx,u.vy,u.held?1:0]),ld:ld.map(u=>pk.indexOf(u)),el,fin,w});
   const frame=now=>{S.raf=requestAnimationFrame(frame);lay();const dt=Math.min(.05,(now-(last||now))/1000);last=now;
-    if(!fin){acc+=dt;while(acc>=1/120){sim(1/120);acc-=1/120}el+=dt;
+    if(net&&!auth){if(!fin){el+=dt;for(const u of pk)if(!u.held){u.x+=u.vx*dt;u.y+=u.vy*dt}$('#sdtime').textContent=Math.max(0,Math.ceil(TL-el));if(now-lastRow>250){lastRow=now;rows()}}}
+    else if(!fin){if(net&&now-txT>33){txT=now;netSend('sb',snap())}acc+=dt;while(acc>=1/120){sim(1/120);acc-=1/120}el+=dt;
       for(const u of pk)if(!u.held&&Math.hypot(u.vx,u.vy)>120)trail.push([u.x,u.y,1,0]);
       for(let o=0;o<2;o++){if(cnt(o)===0)empt[o]+=dt;else empt[o]=0}
       if(empt[0]>.45||empt[1]>.45)finish(empt[0]>=empt[1]?0:1);
@@ -55,17 +61,17 @@ async function slingDuel(done){
     draw()};
   // ---- human: carry a puck into the sling, then pull back and let go
   let mode=null,sel=null;
-  const shoot=(o,u,a)=>{u.x=CR[o][0];u.y=CR[o][1];u.vx=-a[0]*KP;u.vy=-a[1]*KP;u.held=false;ld[o]=null;aim[o]=null;buzz()};
+  const shoot=(o,u,a)=>{if(o===0)tell('s',u,a);u.x=CR[o][0];u.y=CR[o][1];u.vx=-a[0]*KP;u.vy=-a[1]*KP;u.held=false;ld[o]=null;aim[o]=null;buzz()};
   cv.onpointerdown=e=>{if(fin)return;const q=toL(e);const L=ld[0];
     if(L&&Math.hypot(q[0]-L.x,q[1]-L.y)<PR*2){mode='pull';sel=L;aim[0]=[0,0];try{cv.setPointerCapture(e.pointerId)}catch(_){}return}
     let b=null,bd=PR*2.4;for(const u of pk)if(!u.held&&side(u)===0&&Math.hypot(u.vx,u.vy)<80){const d=Math.hypot(u.x-q[0],u.y-q[1]);if(d<bd){bd=d;b=u}}
-    if(b){mode='carry';sel=b;b.held=true;b.vx=b.vy=0;try{cv.setPointerCapture(e.pointerId)}catch(_){}}};
+    if(b){mode='carry';sel=b;b.held=true;b.vx=b.vy=0;tell('g',b);try{cv.setPointerCapture(e.pointerId)}catch(_){}}};
   cv.onpointermove=e=>{if(!mode||!sel)return;const q=toL(e);
-    if(mode==='carry'){sel.x=Math.max(FW+PR,Math.min(BW-FW-PR,q[0]));sel.y=Math.max(MID+WT/2+PR,Math.min(BH-FW-PR,q[1]))}
-    else{let dx=q[0]-CR[0][0],dy=q[1]-CR[0][1];const l=Math.hypot(dx,dy);if(l>MAXP){dx*=MAXP/l;dy*=MAXP/l}aim[0]=[dx,dy];sel.x=Math.max(FW+PR,Math.min(BW-FW-PR,CR[0][0]+dx));sel.y=Math.max(FW+PR,Math.min(BH-FW-PR,CR[0][1]+dy))}};
+    if(mode==='carry'){sel.x=Math.max(FW+PR,Math.min(BW-FW-PR,q[0]));sel.y=Math.max(MID+WT/2+PR,Math.min(BH-FW-PR,q[1]));tell('m',sel)}
+    else{let dx=q[0]-CR[0][0],dy=q[1]-CR[0][1];const l=Math.hypot(dx,dy);if(l>MAXP){dx*=MAXP/l;dy*=MAXP/l}aim[0]=[dx,dy];sel.x=Math.max(FW+PR,Math.min(BW-FW-PR,CR[0][0]+dx));sel.y=Math.max(FW+PR,Math.min(BH-FW-PR,CR[0][1]+dy));tell('m',sel,aim[0])}};
   cv.onpointerup=cv.onpointercancel=()=>{if(!mode||!sel)return;const u=sel;
-    if(mode==='carry'){if(!ld[0]&&Math.hypot(u.x-CR[0][0],u.y-CR[0][1])<PR*2.6){u.x=CR[0][0];u.y=CR[0][1];ld[0]=u;buzz()}else u.held=false}
-    else{const a=aim[0]||[0,0];if(Math.hypot(a[0],a[1])<26){u.x=CR[0][0];u.y=CR[0][1];aim[0]=null}else shoot(0,u,a)}
+    if(mode==='carry'){if(!ld[0]&&Math.hypot(u.x-CR[0][0],u.y-CR[0][1])<PR*2.6){u.x=CR[0][0];u.y=CR[0][1];ld[0]=u;buzz();tell('l',u)}else{u.held=false;tell('u',u)}}
+    else{const a=aim[0]||[0,0];if(Math.hypot(a[0],a[1])<26){u.x=CR[0][0];u.y=CR[0][1];aim[0]=null;tell('l',u)}else shoot(0,u,a)}
     mode=null;sel=null};
   // ---- bot: grabs a puck, loads its sling, pulls back and fires
   const tw=async(u,tx,ty,ms)=>{const x0=u.x,y0=u.y,n=Math.max(1,ms/16|0);for(let i=1;i<=n;i++){if(over)return;const t=i/n,e=t*t*(3-2*t);u.x=x0+(tx-x0)*e;u.y=y0+(ty-y0)*e;await sleep(16)}};
@@ -80,15 +86,29 @@ async function slingDuel(done){
       const sp=Math.min(MAXP*KP,FR*D),pull=sp/KP,a=[-Math.cos(ang)*pull,-Math.sin(ang)*pull];aim[1]=a;
       await tw(u,CR[1][0]+a[0],CR[1][1]+a[1],(350+Math.random()*250)*AI.hand);if(over)return;await sleep(120);
       shoot(1,u,a)}};
+  if(net){
+    // auth: apply what the other player does with their pucks (their view is turned 180°)
+    netOn('sv',(q,d)=>{if(!auth||q!==opp||fin)return;const u=pk[d.i];if(!u)return;
+      if(d.k==='g'){u.held=true;u.vx=u.vy=0}
+      else if(d.k==='m'){u.held=true;u.x=BW-d.x;u.y=BH-d.y;aim[1]=d.a?[-d.a[0],-d.a[1]]:aim[1]}
+      else if(d.k==='u'){u.held=false;u.x=BW-d.x;u.y=BH-d.y}
+      else if(d.k==='l'){u.held=true;u.x=CR[1][0];u.y=CR[1][1];ld[1]=u;aim[1]=null}
+      else if(d.k==='s')shoot(1,u,[-d.a[0],-d.a[1]])});
+    // the other side: take the pucks from auth, except the ones in your own hand or sling
+    netOn('sb',(q,d)=>{if(auth||q!==opp||fin)return;
+      d.p.forEach(([o,x,y,vx,vy,h],i)=>{let u=pk[i];if(!u)u=pk[i]={};if(u===sel||u===ld[0])return;Object.assign(u,{o:1-o,x:BW-x,y:BH-y,vx:-vx,vy:-vy,held:!!h})});
+      pk.length=d.p.length;ld[1]=d.ld[0]>=0?pk[d.ld[0]]:null;el=d.el;
+      if(d.fin)finish(d.w<0?-1:1-d.w)})}
+  if(net&&!auth)pk.length=0;
   onCleanup(()=>{over=true;cv.onpointerdown=cv.onpointermove=cv.onpointerup=cv.onpointercancel=null;endRes=null});
   show('s-sling2');stripDuel(pl);rows();msg('Drag a puck into your sling, pull back and let go!');lay();S.raf=requestAnimationFrame(frame);
-  botLoop();
+  if(!net)botLoop();
   const win=await new Promise(r=>{endRes=r});if(over)return;
   rows();msg(win<0?'Time! It’s a draw!':win===0?wn(me)+'!':wn(opp)+'!');await sleep(1700);if(over)return;
   duelResult(done,me,opp,win,'Cleared their side first!','Opponent cleared their side first','Draw');
 }
 
-registerGame({id:'sling2',title:'Sling Puck',category:'duel',difficulty:2,players:{min:2,max:2},duration:90,
+registerGame({id:'sling2',title:'Sling Puck',category:'duel',difficulty:2,players:{min:2,max:2},duration:90,modes:{online:true},
   description:'2 players, real time! Grab a puck, drop it into your sling, then pull back and let go to fire it through the little gap. Clear every puck off your half — yours and your opponent’s — before they clear theirs!',
   controls:{icon:'hand',touch:'Drag a puck into your sling, pull back and let go.'},
   run:slingDuel,

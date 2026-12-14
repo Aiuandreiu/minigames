@@ -62,7 +62,9 @@ async function backgammon(done){
     diceEl.innerHTML=dv.map((d,i)=>dieSVG(d,!(dv.slice(0,i).filter(x=>x===d).length<left.filter(x=>x===d).length))).join('');
     offb.classList.toggle('on',ui.dst.includes(99));offb.textContent=`Bear off  (${st.off[0]}/15)`;
     pl.forEach((p,i)=>chipTag(p,chipOf(col[i]),`off ${st.off[i]}/15${st.bar[i]?' · bar '+st.bar[i]:''}`));stripOn(turn>=0?pl[turn]:null)};
-  let turn=Math.random()<.5?0:1,clickRes=null;
+  // online: the player whose turn it is sends the dice, then the moves they made. Each side sees itself as player 0,
+  // so a remote move is mirrored: point i on their board is point 23-i on ours (bar -1 and off 99 stay put)
+  let turn=duelFirst(me,opp),clickRes=null;const remote=()=>turn===1&&!owned(opp),mir=x=>x<0||x>23?x:23-x;
   board.onclick=e=>{const t=e.target.closest('[data-pt]');if(!t||!clickRes)return;const r=clickRes;clickRes=null;r(+t.dataset.pt)};
   offb.onclick=()=>{if(clickRes&&ui.dst.includes(99)){const r=clickRes;clickRes=null;r(99)}};
   onCleanup(()=>{board.onclick=null;btn.onclick=null;offb.onclick=null;clickRes=null});
@@ -76,16 +78,18 @@ async function backgammon(done){
   while(winner<0){
     memo=new Map();
     if(turn===0){msg('Your turn — roll the dice!');dv=[];left=[];render();btn.disabled=false;await new Promise(rs=>{btn.onclick=()=>{btn.onclick=null;S.key=null;rs()};S.key=()=>btn.click()});btn.disabled=true}
-    else{msg(`${pl[1].name} is rolling…`);dv=[];left=[];render();await sleep(800)}
-    const a=1+Math.random()*6|0,b=1+Math.random()*6|0;dv=a===b?[a,a,a,a]:[a,b];left=[...dv];buzz();render();
+    else{msg(`${pl[1].name} is rolling…`);dv=[];left=[];render();if(!remote())await sleep(800)}
+    const roll=()=>[1+Math.random()*6|0,1+Math.random()*6|0];
+    const[a,b]=remote()?await netAct('bd',opp,null,roll):roll();if(turn===0)netSend('bd',[a,b],me);dv=a===b?[a,a,a,a]:[a,b];left=[...dv];buzz();render();
     if(turn===0){
-      let steps=0;
+      let steps=0;const made=[];
       for(;;){const opts=optsFor(st,0,left);if(!opts.length){msg(steps?'No more moves':'No legal moves');await sleep(900);break}
         msg(left.length>1?'Move a checker':'Last die — move a checker');
-        const m=await choose(opts);st=apply(st,0,m);left.splice(left.indexOf(m[2]),1);steps++;render();
+        const m=await choose(opts);made.push(m);st=apply(st,0,m);left.splice(left.indexOf(m[2]),1);steps++;render();
         if(st.off[0]>=15||!left.length)break}
+      netSend('bm',made,me);
     }else{
-      const best=botBest(st,1,[...dv]);
+      let fb=false;const best=remote()?await netAct('bm',opp,null,()=>{fb=true;const x=botBest(st,1,[...dv]);return x?x.path:[]}).then(p=>({path:fb?p:p.map(([f,t,d])=>[mir(f),mir(t),d])})):botBest(st,1,[...dv]);
       if(!best||!best.path.length){msg(`${pl[1].name} can't move`);await sleep(1000)}
       else for(const m of best.path){await sleep(650);st=apply(st,1,m);const di=left.indexOf(m[2]);if(di>=0)left.splice(di,1);render()}
     }
@@ -97,7 +101,7 @@ async function backgammon(done){
 }
 
 const thBg=()=>TH(`<path d="M10 86L28 20L46 86Z" fill="#a8643a" ${sk(4)}/><path d="M46 86L64 20L82 86Z" fill="#6b8f5e" ${sk(4)}/><circle cx="28" cy="72" r="11" fill="#ef4b4b" ${sk(4)}/><circle cx="64" cy="72" r="11" fill="#3a78f0" ${sk(4)}/><circle cx="64" cy="48" r="11" fill="#3a78f0" ${sk(4)}/>`);
-registerGame({id:'bg',title:'Backgammon',category:'duel',difficulty:3,players:{min:2,max:2},duration:300,modes:{party:false,pausable:true},
+registerGame({id:'bg',title:'Backgammon',category:'duel',difficulty:3,players:{min:2,max:2},duration:300,modes:{party:false,online:true,pausable:true},
   description:'2 players only! Roll the dice and move your checkers around the board and home. Hit single checkers to send them to the bar. First to bear off all 15 checkers wins.',
   controls:{icon:'hand',touch:'Tap Roll, then tap a checker and where to move it.'},
   run:backgammon,

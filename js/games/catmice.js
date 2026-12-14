@@ -42,6 +42,8 @@ function catMice(done){
   // bot difficulty. cat: speed, how far ahead it leads a fleeing mouse, sight range, how often it re-plans its route.
   // mice: chance of a panicked bad move, how often they re-think, how much they avoid dead ends
   const AI=lvl({cs:.78,lead:0,sight:3,cre:.35,panic:.25,mre:.6,dead:0},{cs:.93,lead:.22,sight:5,cre:.14,panic:.08,mre:.3,dead:6},{cs:1,lead:.4,sight:8,cre:.08,panic:.02,mre:.18,dead:12});
+  // online: the cat, the map and the spawns come from the round's shared seed, so every device builds the same world
+  const real=Math.random;if(online()&&N.rng)Math.random=N.rng;
   const cat=P[Math.random()*P.length|0],mice=P.filter(q=>q!==cat),sat=[];
   const T=40,M=24,TL=15,need=mice.length,SX=1.5;
   const MP=genMap(Math.max(0,P.length-4)),W=MP.W,H=MP.H,g=MP.g,AW=W*T,AH=H*T,cl=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -64,6 +66,15 @@ function catMice(done){
   for(const t of shuffle(f0.q.filter(t=>f0.d[t]>=5))){if(sp3.length>=NM)break;if(!sp3.includes(t))sp3.push(t)}
   const E=[{p:cat,cat:1,x:ctr(ct0)[0],y:ctr(ct0)[1],r:19,sp:215,vx:0,vy:0,wd:0,row:0,fl:false,mv:false},
     ...mice.map((q,i)=>({p:q,x:ctr(sp3[i])[0],y:ctr(sp3[i])[1],r:14,sp:228,vx:0,vy:0,wd:0,row:0,fl:false,mv:false,caught:false,tc:0,aiT:Math.random()*.3,path:[],pk:0}))];
+  Math.random=real;
+  // online: each device moves the characters it plays (you; the host also moves the bots) and sends them ~20 times a
+  // second. The host decides catches and when the round ends.
+  const judge=!online()||isHost();let txT=0;
+  const catchM=(m,tc)=>{if(m.caught)return;m.caught=true;m.tc=tc;caught++;flash.push([m.x,m.y,0]);buzz();info();stripTag(m.p,'Caught','no');stripOut(m.p);if(m===mine)$('#cathint').textContent='You were caught! Watching the cat…'};
+  if(online()){
+    netOn('cp',(q,d)=>d.forEach(([i,x,y,vx,vy])=>{const e=E[i];if(!e||owned(e.p))return;const mv=Math.hypot(x-e.x,y-e.y);e.wd+=mv;e.x=x;e.y=y;e.vx=vx;e.vy=vy;e.mv=Math.hypot(vx,vy)>20}));
+    netOn('cc',(q,d)=>{if(!judge){const m=E[d.i];if(m)catchM(m,d.tc)}});
+    netOn('ce',()=>{if(!judge){st='end';finish()}})}
   const CT=E[0],MI=E.slice(1),mine=E.find(e=>e.p===me),foc=()=>mine&&!mine.caught?mine:CT;
   const cv=$('#catc'),ctx=cv.getContext('2d'),wrap=$('#catbox');
   let st='ready',tm=1.6,t=0,caught=0,held=false,hp=[0,0],last=0,acc=0,over=false,flash=[],dpr=1,s=1,camx=0,camy=0,cw=1,ch=1,rp=16,sMap=0,camInit=false,LMw=3,LKw=5;
@@ -104,6 +115,7 @@ function catMice(done){
   let cd=null,cdT=0,cf=null,cfT=0;
   const stepCat=dt=>{
     if(cat===me){if(held){const[a,b]=toW();moveE(CT,a,b,dt,CT.sp)}else{CT.vx=CT.vy=0;CT.mv=false}return}
+    if(!owned(cat))return;
     cdT-=dt;if(cdT<=0){cdT=AI.cre;const live=MI.filter(m=>!m.caught);cd=live.length?bfs(live.map(tileOf)).d:null}
     const live=MI.filter(m=>!m.caught);if(!live.length||!cd)return;
     let nm=live[0],nd=1e9;for(const m of live){const d=Math.hypot(m.x-CT.x,m.y-CT.y);if(d<nd){nd=d;nm=m}}
@@ -115,6 +127,7 @@ function catMice(done){
   const stepMouse=(m,dt)=>{
     if(m.caught)return;
     if(m.p===me&&cat!==me){if(held){const[a,b]=toW();moveE(m,a,b,dt,m.sp)}else{m.vx=m.vy=0;m.mv=false}return}
+    if(!owned(m.p))return;
     cfT-=dt;if(cfT<=0){cfT=.2;cf=bfs([tileOf(CT)])}
     m.aiT-=dt;
     if(m.aiT<=0){m.aiT=AI.mre+Math.random()*.2;const src=tileOf(m),mf=bfs([src],20);let best=src,bs=-1e9;const panic=Math.random()<AI.panic;
@@ -130,8 +143,8 @@ function catMice(done){
   const step=dt=>{
     if(st==='ready'){tm-=dt;if(tm<=0){st='play';msg('')}for(const m of MI)stepMouse(m,dt);return}
     if(st!=='play')return;t+=dt;stepCat(dt);for(const m of MI)stepMouse(m,dt);
-    for(const m of MI){if(m.caught)continue;if(Math.hypot(m.x-CT.x,m.y-CT.y)<CT.r+m.r-3){m.caught=true;m.tc=t;caught++;flash.push([m.x,m.y,0]);buzz();info();stripTag(m.p,'Caught','no');stripOut(m.p);if(m===mine)$('#cathint').textContent='You were caught! Watching the cat…'}}
-    info();if(caught>=need||t>=TL){st='end';finish()}};
+    if(judge)for(const m of MI){if(m.caught)continue;if(Math.hypot(m.x-CT.x,m.y-CT.y)<CT.r+m.r-3){catchM(m,t);netSend('cc',{i:E.indexOf(m),tc:t})}}
+    info();if(judge?caught>=need||t>=TL:t>=TL+6){if(judge)netSend('ce',1);st='end';finish()}};
   // ---- drawing
   const drawChar=e=>{
     const col=pcol(e.p),at=tintSheet(WALK.img,col),sc=(e.cat?96:70)/WALK.ch;
@@ -159,7 +172,8 @@ function catMice(done){
     for(const e of [...E].sort((a,b)=>a.y-b.y))drawChar(e);
     for(const f of flash){f[2]+=.05;ctx.globalAlpha=Math.max(0,1-f[2]*2);ctx.strokeStyle='#fff';ctx.lineWidth=LKw;ctx.beginPath();ctx.arc(f[0],f[1],20+f[2]*120,0,7);ctx.stroke();ctx.globalAlpha=1}
     flash=flash.filter(f=>f[2]<.5);arrows()};
-  const frame=now=>{S.raf=requestAnimationFrame(frame);lay();const dt=Math.min(.05,(now-(last||now))/1000);last=now;camTo(dt,!camInit);camInit=true;acc+=dt*(S.simx||1);while(acc>=1/120){step(1/120);acc-=1/120}draw()};
+  const frame=now=>{S.raf=requestAnimationFrame(frame);lay();
+    if(online()&&now-txT>50){txT=now;const d=E.map((e,i)=>owned(e.p)?[i,e.x,e.y,e.vx,e.vy]:null).filter(Boolean);if(d.length)netSend('cp',d)}const dt=Math.min(.05,(now-(last||now))/1000);last=now;camTo(dt,!camInit);camInit=true;acc+=dt*(S.simx||1);while(acc>=1/120){step(1/120);acc-=1/120}draw()};
 
   onCleanup(()=>{cancelAnimationFrame(S.raf);cv.onpointerdown=cv.onpointermove=cv.onpointerup=cv.onpointercancel=null;gone=true});
   show('s-cat');roles();info();msg('Run!');
@@ -168,7 +182,7 @@ function catMice(done){
 }
 
 const thCat=()=>TH(`<path d="M20 46L24 16L46 30Z" fill="#ff9a3d" ${sk(4)}/><path d="M80 46L76 16L54 30Z" fill="#ff9a3d" ${sk(4)}/><circle cx="50" cy="54" r="30" fill="#ff9a3d" ${sk(4)}/><circle cx="40" cy="52" r="4" fill="${OL}"/><circle cx="60" cy="52" r="4" fill="${OL}"/><circle cx="82" cy="82" r="10" fill="#cfd6e6" ${sk(2.5)}/>`);
-registerGame({id:'cat',title:'Cat & Mice',category:'1v3',difficulty:2,players:{min:2,max:8},duration:25,
+registerGame({id:'cat',title:'Cat & Mice',category:'1v3',difficulty:2,players:{min:2,max:8},duration:25,modes:{online:true},
   description:'One cat hunts all the other players. The cat must catch EVERY mouse within 15 seconds — if the timer runs out the mice escape! More players means a bigger map.',
   controls:{icon:'hand',touch:'Press & hold to run toward your finger.'},
   run:catMice,

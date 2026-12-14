@@ -92,11 +92,12 @@ const gauss=()=>Math.sqrt(-2*Math.log(Math.random()||1e-9))*Math.cos(2*Math.PI*M
 const ord=n=>n+(['st','nd','rd'][n-1]||'th');
 
 // ---- results
-const wn=p=>p.name+(p.me?' win':' wins');
+const wn=p=>p.name+(p.name==='You'?' win':' wins');
 const satOut=(...inGame)=>S.players.filter(q=>!inGame.includes(q)).map(q=>({p:q,txt:'Sat out',k:-1}));
 // k ranks results when several duels are merged online: win 2, draw 1, loss 0
 const duelResult=(done,me,opp,win,tw,tl,td)=>done(win<0?[{p:me,txt:td,k:1},{p:opp,txt:td,k:1},...satOut(me,opp)]:[{p:win?opp:me,txt:tw,k:2},{p:win?me:opp,txt:tl,k:0},...satOut(me,opp)]);
-const teamDone=(done,W,L,sat,tw,tl)=>done([...W.map(q=>({p:q,txt:tw})),...L.map(q=>({p:q,txt:tl})),...sat.map(q=>({p:q,txt:'Sat out'}))]);
+// k ranks the rows (online, each device reports only its own players, so the host needs it to merge them): winners 2, a draw 1, losers 0
+const teamDone=(done,W,L,sat,tw,tl)=>done([...W.map(q=>({p:q,txt:tw,k:L.length?2:1})),...L.map(q=>({p:q,txt:tl,k:0})),...sat.map(q=>({p:q,txt:'Sat out',k:-1}))]);
 
 // ---- canvas helpers
 const remPx=()=>parseFloat(getComputedStyle(document.documentElement).fontSize)||16;

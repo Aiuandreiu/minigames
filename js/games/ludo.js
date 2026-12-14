@@ -40,17 +40,20 @@ async function ludo(done){
   board.onclick=e=>{const t=e.target.closest('.lt.ok');if(!t||!pickRes)return;const r=pickRes;pickRes=null;r(+t.dataset.i)};
   onCleanup(()=>{board.onclick=null;btn.onclick=null;pickRes=null});
   show('s-ludo');stripDuel(pl);place();
-  let turn=Math.random()<.5?0:1,res=-1,sixes=0;
+  // online: the player whose turn it is rolls and picks, and sends both; the board is the same from each side, just rotated
+  let turn=duelFirst(me,opp),res=-1,sixes=0;const remote=t=>t===1&&!owned(opp);
   while(res<0){
     side(turn);
     if(turn===0){msg('Your turn — roll the dice!');btn.disabled=false;await new Promise(rs=>{btn.onclick=()=>{btn.onclick=null;S.key=null;rs()};S.key=()=>btn.click()});btn.disabled=true}
-    else{msg(`${pl[1].name} is rolling…`);await sleep(800)}
-    const r=1+Math.random()*6|0;for(let n=0;n<5;n++){dieEl.innerHTML=dieSVG(1+Math.random()*6|0);await sleep(70)}dieEl.innerHTML=dieSVG(r);buzz();
+    else{msg(`${pl[1].name} is rolling…`);if(!remote(turn))await sleep(800)}
+    const r=remote(turn)?await netAct('lr',opp,null,()=>1+Math.random()*6|0):1+Math.random()*6|0;if(turn===0)netSend('lr',r,me);for(let n=0;n<5;n++){dieEl.innerHTML=dieSVG(1+Math.random()*6|0);await sleep(70)}dieEl.innerHTML=dieSVG(r);buzz();
     const m=moves(turn,r);
     if(!m.length){msg(`${pl[turn].name} rolled ${r} — no moves`);await sleep(1000);turn=1-turn;sixes=0;continue}
     let pick;
     if(turn===0){place({p:0,m});if(m.length===1){msg('Moving…');await sleep(500);pick=m[0]}else{msg('Tap a token to move it');pick=await new Promise(rs=>{pickRes=rs})}}
+    else if(remote(turn))pick=await netAct('lp',opp,null,()=>botPick(1,r,m));
     else{await sleep(600);pick=botPick(1,r,m)}
+    if(turn===0)netSend('lp',pick,me);
     place();const q=tok[turn][pick];tok[turn][pick]=q<0?0:q+r;const nq=tok[turn][pick];let hit=false;
     if(nq<=50){const a=(SI[turn]+nq)%52,o=1-turn;if(!LSAFE.has(a))for(let j=0;j<4;j++){const t=tok[o][j];if(t>=0&&t<=50&&(SI[o]+t)%52===a){tok[o][j]=-1;hit=true}}}
     place();if(hit)msg(`${pl[turn].name} sends a token home!`);await sleep(hit?900:520);
@@ -62,7 +65,7 @@ async function ludo(done){
 }
 
 const thLudo=()=>TH(`<rect x="12" y="14" width="56" height="56" rx="12" fill="#fff" ${sk(4)}/><circle cx="28" cy="30" r="5" fill="${OL}"/><circle cx="40" cy="42" r="5" fill="${OL}"/><circle cx="52" cy="54" r="5" fill="${OL}"/><circle cx="70" cy="72" r="18" fill="#ef4b4b" ${sk(4)}/><circle cx="70" cy="72" r="7" fill="#ff9a9a" ${sk(2.5)}/>`);
-registerGame({id:'ludo',title:'Ludo',category:'duel',difficulty:2,players:{min:2,max:2},duration:300,modes:{party:false,pausable:true},
+registerGame({id:'ludo',title:'Ludo',category:'duel',difficulty:2,players:{min:2,max:2},duration:300,modes:{party:false,online:true,pausable:true},
   description:'2 players only! Roll a 6 to bring a token out, race all four around the board and home. Land on an opponent to send them back to base. A 6 gives you another roll.',
   controls:{icon:'hand',touch:'Tap Roll, then tap a token to move it.'},
   run:ludo,

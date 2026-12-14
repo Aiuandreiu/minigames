@@ -50,16 +50,19 @@ async function slingPuck(done){
   const order=[];for(let n=0;n<PER;n++)P.forEach(p=>order.push([p,n]));
   for(const[p,n]of order){if(over)return;cur=p;st='aim';rows();
     msg(p.me?`Your puck ${n+1}/${PER}: pull back anywhere and release`:`${p.name} · puck ${n+1}/${PER}`);
-    const v=p.me?await aimHuman():await aimBot(p);if(over)return;buzz();
+    // online: the shooter's device sends the shot; everyone runs the same slide, then the host's resting positions are final
+    const v=await netAct('shot',p,()=>p.me?aimHuman():aimBot(p),()=>aimBot(p));if(over||!v)return;buzz();
     const u={p,x:LX,y:LY,vx:v[0],vy:v[1],on:true};pk.push(u);st='sim';simT=0;acc=0;
-    await new Promise(r=>{restRes=r});rows();msg(`${p.name}: ${val(u)} points`);await sleep(p.me?700:450)}
+    await new Promise(r=>{restRes=r});
+    if(online()){const ps=await netAct('rest',pById('host'),()=>pk.map(u=>[u.x,u.y]));if(over)return;if(ps)ps.forEach(([x,y],i)=>{if(pk[i])Object.assign(pk[i],{x,y,vx:0,vy:0})})}
+    rows();msg(`${p.name}: ${val(u)} points`);await sleep(p.me?700:450)}
   cur=null;st='idle';rows();msg('Final scores!');await sleep(1200);
   const best=p=>Math.min(...pk.filter(u=>u.p===p).map(u=>Math.hypot(u.x-TX,u.y-TY)));
   done([...P].sort((a,b)=>score(b)-score(a)||best(a)-best(b)).map(p=>({p,txt:score(p)+' points'})));
 }
 
 const thSling=()=>TH(`<circle cx="60" cy="38" r="28" fill="#9bbcff" ${sk(4)}/><circle cx="60" cy="38" r="17" fill="#fff" ${sk(2.5)}/><circle cx="60" cy="38" r="7" fill="#ef4b4b" ${sk(2.5)}/><circle cx="36" cy="76" r="14" fill="#3a78f0" ${sk(4)}/><circle cx="36" cy="76" r="6" fill="#9bbcff" ${sk(2.5)}/><path d="M44 62L50 54" fill="none" ${sk(2.5)}/>`);
-registerGame({id:'sling',title:'Bullseye Slide',category:'ffa',difficulty:2,players:{min:2,max:8},duration:60,
+registerGame({id:'sling',title:'Bullseye Slide',category:'ffa',difficulty:2,players:{min:2,max:8},duration:60,modes:{online:true},
   description:'Pull back anywhere on the ice and let go to sling your puck at the target. Closest to the bullseye scores most — and pucks can knock each other away!',
   controls:{icon:'hand',touch:'Pull back anywhere and let go to slide your puck.'},
   run:slingPuck,

@@ -42,7 +42,8 @@ function bPick(B){if(S.diff==='hard')return bDensity(B);const easy=S.diff==='eas
   const L=par.length&&!easy?par:all;return L[Math.random()*L.length|0]}
 async function battleship(done){
   const{me,opp,pl}=duelPair();
-  let E=fleetNew(),M=fleetNew(),winner=-1,last=null;
+  // online: each player places their own fleet, then the two fleets are swapped; every shot is sent to the opponent
+  const human=me.me;let E=fleetNew(),M=fleetNew(),winner=-1,last=null;
   const shipEl=()=>s=>{const L=s.len,x=BX+(s.c+(s.v?0:(L-1)/2))*BD,y=BX+(s.r+(s.v?(L-1)/2:0))*BD;
     return shipSVG(s.name,L,'sh',`data-i="${s.i}" style="--len:${L};--rot:${s.v?90:0}deg;--x:${x};--y:${y}"`)};
   const cells=(B,id)=>{let h='';for(let r=0;r<10;r++)for(let c=0;c<10;c++){const v=B.shot[r][c];h+=`<div data-r="${r}" data-c="${c}">${v?`<i class="mk ${v===2?'hit':'miss'}${last&&last[0]===B&&last[1]===r&&last[2]===c?' new':''}"></i>`:''}</div>`}$(id).innerHTML=h};
@@ -70,17 +71,22 @@ async function battleship(done){
   ms.classList.add('place');
   ms.onpointerdown=e=>{const el=e.target.closest('.sh');if(!el)return;e.preventDefault();const s=M.ships[+el.dataset.i],[r,c]=cellAt(e);drag={s,dr:r-s.r,dc:c-s.c,x:e.clientX,y:e.clientY,moved:false}};
   listen(window,'pointermove',mv);listen(window,'pointerup',up);
-  await new Promise(res=>{$('#bsh').onclick=()=>{M=fleetNew();paint()};$('#bgo').onclick=res;S.key=e=>{if(e.key==='Enter'||e.key===' ')res()}});
+  if(human)await new Promise(res=>{$('#bsh').onclick=()=>{M=fleetNew();paint()};$('#bgo').onclick=res;S.key=e=>{if(e.key==='Enter'||e.key===' ')res()}});
   ms.classList.remove('place');ms.onpointerdown=null;
-  S.key=null;$('.bstage').classList.remove('placing');$('#bact').innerHTML='';$('#bE').classList.remove('dim');$('#bhint').textContent='Fire at the big board · your own fleet is on the small one';
+  S.key=null;$('#bact').innerHTML='';
+  const pack=B=>B.ships.map(s=>[s.r,s.c,s.v?1:0]),unpack=a=>{const B=fleetNew();a.forEach(([r,c,v],i)=>{const s=B.ships[i];s.r=r;s.c=c;s.v=!!v});regrid(B);return B};
+  if(online()){netSend('fleet',pack(M),me);
+    if(!owned(opp)){$('#bmsg').textContent='Waiting for '+opp.name+' to place their fleet…';$('#bhint').textContent='';E=unpack(await netAct('fleet',opp,null,()=>pack(fleetNew())))}}
+  $('.bstage').classList.remove('placing');$('#bact').innerHTML='';$('#bE').classList.remove('dim');$('#bhint').textContent='Fire at the big board · your own fleet is on the small one';
   const nm=(r,c)=>'ABCDEFGHIJ'[r]+(c+1);
-  let turn=Math.random()<.5?0:1;
+  let turn=duelFirst(me,opp);
   while(winner<0){
     let B,r,c,who=pl[turn];stripOn(who);
-    if(turn===0){B=E;$('#bmsg').textContent='Your turn — tap a square to fire!';$('#bEc').classList.add('fire');
+    if(turn===0&&!human){B=E;$('#bmsg').textContent=who.name+' is aiming…';await sleep(900);[r,c]=bPick(E)}
+    else if(turn===0){B=E;$('#bmsg').textContent='Your turn — tap a square to fire!';$('#bEc').classList.add('fire');
       [r,c]=await new Promise(res=>{$('#bEc').onclick=ev=>{const d=ev.target.closest('[data-r]');if(!d)return;const a=+d.dataset.r,b=+d.dataset.c;if(E.shot[a][b])return;res([a,b])}});
-      $('#bEc').onclick=null;$('#bEc').classList.remove('fire');buzz()}
-    else{B=M;$('#bmsg').textContent=who.name+' is aiming…';await sleep(900);[r,c]=bPick(M)}
+      $('#bEc').onclick=null;$('#bEc').classList.remove('fire');buzz();netSend('shot',[r,c],me)}
+    else{B=M;$('#bmsg').textContent=who.name+' is aiming…';if(owned(who)){await sleep(900);[r,c]=bPick(M)}else[r,c]=await netAct('shot',who,null,()=>bPick(M))}
     const o=bFire(B,r,c);last=[B,r,c];paint();
     $('#bmsg').textContent=`${who.name} → ${nm(r,c)}: `+(o.hit?(o.sunk?`sunk the ${o.sunk.nm}! Shoot again!`:'Hit! Shoot again!'):'Miss');
     if(bAll(B)){winner=turn;break}
@@ -91,7 +97,7 @@ async function battleship(done){
 }
 
 const thShip=()=>TH(`<path d="M12 56H88L76 76H24Z" fill="#5a6e8a" ${sk(4)}/><rect x="36" y="38" width="28" height="18" rx="4" fill="#fff" ${sk(2.5)}/><rect x="46" y="24" width="8" height="14" rx="2" fill="#ef4b4b" ${sk(2.5)}/><path d="M10 86q10-8 20 0t20 0t20 0t20 0" fill="none" ${sk(2.5)}/>`);
-registerGame({id:'ship',title:'Naval Battle',category:'duel',difficulty:3,players:{min:2,max:2},duration:300,modes:{pausable:true},
+registerGame({id:'ship',title:'Naval Battle',category:'duel',difficulty:3,players:{min:2,max:2},duration:300,modes:{online:true,pausable:true},
   description:'2 players only! Take turns firing — a hit lets you shoot again. Sink every enemy ship to win.',
   controls:{icon:'crosshair',touch:'Drag your ships into place, then tap a square on the enemy board to fire.'},
   run:battleship,
