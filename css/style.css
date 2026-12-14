@@ -819,21 +819,3 @@ body:has(#s-hub.active) #gback{display:none!important}
 .tab .ic{color:#fff;filter:drop-shadow(0 .1rem .08rem #0007)}
 /* white labels on glossy colour: a firmer outline-like shadow so they stay readable over the highlight */
 .bigbtn,.tab,#gback,#fback,#mback{text-shadow:0 .1rem 0 color-mix(in srgb,var(--b) 50%,#000),0 0 .25rem #0006,0 .12rem .3rem #0004}
-
-/* ===== softer gloss (matches the reference): a gentle light fade on top, no hard shine line,
-   a thin same-hue rim, a small ledge. Overrides the first glossy pass above. ===== */
-.pill,.bigbtn,.tab,.botctl button,.seg button.on,.room,.profchip{
-  --b-hi:color-mix(in srgb,var(--b) 72%,#fff);
-  background:
-    linear-gradient(180deg,#ffffff4d 0%,#ffffff1a 42%,#fff0 58%),
-    linear-gradient(180deg,var(--b-hi),var(--b) 58%,color-mix(in srgb,var(--b) 90%,#000));
-  border:.1rem solid color-mix(in srgb,var(--b) 82%,#000);
-  box-shadow:inset 0 .08rem 0 #ffffff73,0 .16rem 0 color-mix(in srgb,var(--b) 72%,#000),0 .3rem .6rem #3a1d3a26}
-.tab{background:
-    linear-gradient(180deg,#ffffff40 0%,#ffffff14 42%,#fff0 58%),
-    linear-gradient(180deg,var(--b-hi),var(--b) 58%,color-mix(in srgb,var(--b) 90%,#000))}
-.bigbtn,.tab,#gback,#fback,#mback{text-shadow:0 .08rem .12rem #0000004d}
-.tab .ic{filter:drop-shadow(0 .06rem .06rem #0000004d)}
-/* selected tab: no outer ring (it was clipped by the tray); it sits pressed in with a white inner rim */
-.tab.on{transform:none;box-shadow:inset 0 0 0 .14rem #ffffffd9,inset 0 .2rem .4rem #0003,0 .05rem 0 color-mix(in srgb,var(--b) 72%,#000);filter:saturate(1.1)}
-.pill:active,.bigbtn:active,.tab:active,.botctl button:active,.profchip:active{transform:translateY(.12rem);box-shadow:inset 0 .15rem .35rem #0002,0 .04rem 0 color-mix(in srgb,var(--b) 72%,#000)}
