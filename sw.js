@@ -1,7 +1,7 @@
 // Party World service worker: saves every app file on the device so the game works offline.
 // Online it always tries the network first (so updates show up straight away) and falls back to the saved copy.
 // The list below is generated: run `node tools/build-sw.mjs` after adding or changing files.
-const VERSION='4af0e7e0e0';
+const VERSION='3cf868cbd6';
 const FILES=['./',
   'assets/b_bg.webp',
   'assets/b_c4.webp',
@@ -20,14 +20,14 @@ const FILES=['./',
   'assets/b_tap.webp',
   'assets/b_ttt.webp',
   'assets/b_tug.webp',
-  'assets/bg_landscape.webp',
-  'assets/bg_portrait.webp',
+  'assets/dock.webp',
   'assets/go.webp',
   'assets/hero_tug.webp',
   'assets/hero_walk.webp',
   'assets/kenney/License.txt',
   'assets/poses.webp',
   'assets/sw_btn.webp',
+  'assets/table.webp',
   'css/style.css',
   'icons/apple-touch-icon.png',
   'icons/favicon-32.png',
