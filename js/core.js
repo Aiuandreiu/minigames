@@ -63,6 +63,13 @@ function show(id){$$('.screen').forEach(e=>e.classList.toggle('active',e.id===id
   {const sc=$('#'+id),ps=$('#pstrip');if(sc.classList.contains('fs')&&id!=='s-mode'){const pl=sc.querySelector(':scope>.plank');pl?pl.after(ps):sc.prepend(ps);renderStrip();ps.style.display=''}else ps.style.display='none'}
   $('#gback').style.display=(id==='s-home'||id==='s-free')?'none':'flex'}
 // later(), sleep(), clearT(), onCleanup() and listen() live in session.js (the game lifecycle)
+// re-rendering a list keeps keyboard focus on the same item (by id, data-id, data-i or data-f)
+function keepFocus(render){
+  const a=document.activeElement,on=a&&a!==document.body&&a.isConnected;
+  const sel=on?(a.id?'#'+CSS.escape(a.id):['id','i','f'].filter(k=>a.dataset[k]!=null).map(k=>`[data-${k}="${a.dataset[k]}"]`)[0]):null;
+  const scope=on&&a.parentElement&&a.parentElement.closest('[id]'),sid=scope&&scope.id;
+  render();
+  if(sel&&!a.isConnected){const n=((sid&&document.getElementById(sid))||document).querySelector(sel);n&&n.focus({preventScroll:true})}}
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),1800)}
 const buzz=()=>S.vib&&navigator.vibrate&&navigator.vibrate(8);
 const shuffle=a=>[...a].sort(()=>Math.random()-.5);

@@ -22,6 +22,7 @@ addEventListener('pointerdown',e=>Input.setDevice(e.pointerType==='mouse'?'mouse
 addEventListener('keydown',e=>{
   if(e.target.tagName==='INPUT')return;
   Input.setDevice('keyboard');
+  const t=e.target;if(!S.key&&(e.key==='Enter'||e.key===' ')&&t.getAttribute&&t.getAttribute('role')==='button'&&t.tagName!=='BUTTON'){e.preventDefault();return t.click()}
   if(e.key==='Escape'&&SESSION&&SESSION.game.modes.pausable){e.preventDefault();return togglePause()}
   if(S.key){if(!e.repeat){e.preventDefault();Input.key(e)}return}
   if(SESSION&&SESSION.state==='paused')return;

@@ -1,7 +1,7 @@
 // Party World service worker: saves every app file on the device so the game works offline.
 // Online it always tries the network first (so updates show up straight away) and falls back to the saved copy.
 // The list below is generated: run `node tools/build-sw.mjs` after adding or changing files.
-const VERSION='2d83cd6bc8';
+const VERSION='93a96d4828';
 const FILES=['./',
   'assets/b_bg.webp',
   'assets/b_c4.webp',

@@ -32,8 +32,9 @@ $('#modal').onclick=e=>{if(e.target.id==='modal')e.target.classList.remove('on')
 document.addEventListener('click',e=>{const b=e.target.closest('[data-modal]');if(b)openModal(b.dataset.modal)});
 
 // ---- home
-function renderPick(){$('#cols').innerHTML=PAL.map((c,i)=>`<button class="cs${i===S.col?' sel':''}" data-i="${i}" style="--c:${c[0]}" aria-label="Colour ${i+1}"></button>`).join('');
-  $('#avs').innerHTML=Array.from({length:POSE.n},(_,i)=>{const u=poseURL(i,PAL[S.col][0]);return `<div class="av${i===S.pose?' sel':''}" data-i="${i}">${u?`<img alt="" src="${u}">`:''}</div>`}).join('')}
+function renderPick(){keepFocus(renderPick0)}
+function renderPick0(){$('#cols').innerHTML=PAL.map((c,i)=>`<button class="cs${i===S.col?' sel':''}" data-i="${i}" style="--c:${c[0]}" aria-label="Colour ${i+1}" aria-pressed="${i===S.col}"></button>`).join('');
+  $('#avs').innerHTML=Array.from({length:POSE.n},(_,i)=>{const u=poseURL(i,PAL[S.col][0]);return `<div class="av${i===S.pose?' sel':''}" data-i="${i}" role="button" tabindex="0" aria-label="Character ${i+1}" aria-pressed="${i===S.pose}">${u?`<img alt="" src="${u}">`:''}</div>`}).join('')}
 renderPick();
 POSE.img.addEventListener('load',()=>{POSE.url={};renderPick();if(S.players.length){renderDocks();const a=$('.screen.active');if(a&&a.classList.contains('fs')&&a.id!=='s-mode')renderStrip()}});
 $('#avs').onclick=e=>{const a=e.target.closest('.av');if(!a)return;S.pose=+a.dataset.i;renderPick()};
@@ -52,7 +53,8 @@ $('#joincode').onkeydown=e=>{if(e.key==='Enter')$('#join').click()};
 const guestBlock=()=>{if(isGuest()){toast('The host picks the game');return true}return false};
 
 // ---- dock
-function renderDocks(){
+function renderDocks(){keepFocus(renderDocks0)}
+function renderDocks0(){
   const solo=S.mode==='solo',ctl=solo||isHost(),nb=S.players.filter(p=>p.bot).length;
   const html=S.players.map((p,i)=>`<div class="pcard${p.me?' me':''}" style="--c:${pc(p)[0]};--tint:${pc(p)[1]}">${av(p,S.players.length>5?2.5:3.2)}<div class="tx"><b>${p.name.toUpperCase()}</b>${online()?`<small>${p.id==='host'?'Host':p.bot?'Bot':p.me?'You':'Online'}</small>`:''}</div></div>`).join('')+
    (ctl?`<div class="botctl"><button id="bp" aria-label="Add bot">${ic('plus')}</button><button id="bm" aria-label="Remove bot">${ic('minus')}</button></div>`:'');
@@ -65,8 +67,9 @@ function renderDocks(){
 
 // ---- hub
 function openHub(){clearT();if(isHost()){N.inRun=false;toAll({t:'hub'})}S.players.forEach(p=>p.score=0);S.from='hub';renderCards();renderDocks();show('s-hub')}
-function renderCards(){
-  $('#cards').innerHTML=MODES.map(m=>`<div class="mcard${m.soon?' soon':''}${S.sel===m.id?' sel':''}" data-id="${m.id}" style="--c:${m.c};--tint:${m.tint}">${m.soon?'<span class="ribbon">COMING SOON</span>':''}${scene(...m.art)}<h3>${m.t}</h3><p>${m.s}</p></div>`).join('');
+function renderCards(){keepFocus(renderCards0)}
+function renderCards0(){
+  $('#cards').innerHTML=MODES.map(m=>`<div class="mcard${m.soon?' soon':''}${S.sel===m.id?' sel':''}" data-id="${m.id}" role="button" tabindex="0" aria-pressed="${S.sel===m.id}"${m.soon?' aria-disabled="true"':''} style="--c:${m.c};--tint:${m.tint}">${m.soon?'<span class="ribbon">COMING SOON</span>':''}${scene(...m.art)}<h3>${m.t}</h3><p>${m.s}</p></div>`).join('');
   $('#hubgo').classList.toggle('off',!!MODES.find(x=>x.id===S.sel).soon)}
 $('#cards').onclick=e=>{const c=e.target.closest('.mcard');if(!c||guestBlock())return;const m=MODES.find(x=>x.id===c.dataset.id);
   if(m.soon)return toast(m.t+' is coming soon!');if(S.sel===m.id)return startHub();S.sel=m.id;renderCards()};
@@ -80,16 +83,17 @@ const ITEMS=Games.items();
 function openFree(){clearT();if(isHost()){N.inRun=false;toAll({t:'hub',free:1})}S.from='free';if(!ITEMS.find(x=>x.id===S.gsel))S.gsel=ITEMS[0].id;
   $('#fsub').textContent=isGuest()?'The host picks the game • '+S.players.length+' Players':'Choose any game to play! • '+S.players.length+' Players • '+diffName()+' bots';
   renderFree();renderDocks();show('s-free')}
-function renderFree(){
-  $('#tabs').innerHTML=TABS.map(t=>`<button class="tab${S.filter===t[0]?' on':''}" data-f="${t[0]}" style="--tc:${t[3]}">${ic(t[1])}<span class="tl">${t[2]}</span><span class="ts">${t[4]}</span></button>`).join('');
+function renderFree(){keepFocus(renderFree0)}
+function renderFree0(){
+  $('#tabs').innerHTML=TABS.map(t=>`<button class="tab${S.filter===t[0]?' on':''}" data-f="${t[0]}" aria-pressed="${S.filter===t[0]}" aria-label="${t[2]}" style="--tc:${t[3]}">${ic(t[1])}<span class="tl">${t[2]}</span><span class="ts">${t[4]}</span></button>`).join('');
   const list=ITEMS.filter(it=>S.filter==='all'||(S.filter==='fav'?S.favs.includes(it.id):it.categories.includes(S.filter)));
   const solo=it=>online()&&!it.online;
   // re-rendering the grid would jump back to the top: keep the scroll position
   const gy=$('#ggrid').scrollTop;
-  $('#ggrid').innerHTML=list.length?list.map(it=>`<div class="gcard${S.gsel===it.id?' sel':''}${solo(it)?' solo':''}" data-id="${it.id}">${solo(it)?'<span class="ribbon">SOLO ONLY</span>':''}${S.favs.includes(it.id)?`<span class="fav">${ic('star')}</span>`:''}${scene(...it.art)}<h4>${it.title}</h4><small>${ic(CATEGORIES[it.categories[0]].icon)} ${it.members.length>1?it.members.length+' modes':CATEGORIES[it.categories[0]].label}</small></div>`).join(''):'<p style="grid-column:1/-1;text-align:center;color:var(--sub);font-size:1.3rem">No games here yet.</p>';
+  $('#ggrid').innerHTML=list.length?list.map(it=>`<div class="gcard${S.gsel===it.id?' sel':''}${solo(it)?' solo':''}" data-id="${it.id}" role="button" tabindex="0" aria-pressed="${S.gsel===it.id}"${solo(it)?' aria-disabled="true"':''}>${solo(it)?'<span class="ribbon">SOLO ONLY</span>':''}${S.favs.includes(it.id)?`<span class="fav">${ic('star')}</span>`:''}${scene(...it.art)}<h4>${it.title}</h4><small>${ic(CATEGORIES[it.categories[0]].icon)} ${it.members.length>1?it.members.length+' modes':CATEGORIES[it.categories[0]].label}</small></div>`).join(''):'<p style="grid-column:1/-1;text-align:center;color:var(--sub);font-size:1.3rem">No games here yet.</p>';
   $('#ggrid').scrollTop=gy;
   const g=ITEMS.find(x=>x.id===S.gsel)||ITEMS[0],fv=S.favs.includes(g.id);
-  $('#preview').innerHTML=`<h5>GAME PREVIEW</h5>${scene(...g.art)}<h4 style="margin:0;font-size:1.5rem">${g.title}</h4><div>Difficulty: <span class="stars">${[1,2,3].map(i=>ic('star',1.1).replace('class="ic"',i>g.difficulty?'class="ic off"':'class="ic"')).join('')}</span></div><div class="ctl">${ic(g.controls.icon)}<span>${g.members.length>1?g.members.map(m=>m.group.mode).join(' · '):controlPrompt(g).text}</span></div><p>${g.description}</p><button class="pill sm" id="favbtn">${ic('star').replace('class="ic"',fv?'class="ic f"':'class="ic"')} ${fv?'Favorited':'Add to favorites'}</button>`;
+  $('#preview').innerHTML=`<h5>GAME PREVIEW</h5>${scene(...g.art)}<h4 style="margin:0;font-size:1.5rem">${g.title}</h4><div>Difficulty: <span class="stars" role="img" aria-label="${g.difficulty} of 3">${[1,2,3].map(i=>ic('star',1.1).replace('class="ic"',i>g.difficulty?'class="ic off"':'class="ic"')).join('')}</span></div><div class="ctl">${ic(g.controls.icon)}<span>${g.members.length>1?g.members.map(m=>m.group.mode).join(' · '):controlPrompt(g).text}</span></div><p>${g.description}</p><button class="pill sm" id="favbtn">${ic('star').replace('class="ic"',fv?'class="ic f"':'class="ic"')} ${fv?'Favorited':'Add to favorites'}</button>`;
   $('#favbtn').onclick=()=>{S.favs=fv?S.favs.filter(x=>x!==g.id):[...S.favs,g.id];store('favs',S.favs);renderFree()};
   $('#freego').classList.toggle('off',solo(g)||isGuest());
 }
@@ -100,7 +104,7 @@ $('#freego').onclick=()=>{if(guestBlock())return;const it=ITEMS.find(x=>x.id===S
 // start games: in a room the host tells everyone
 const go=q=>isHost()?hostRun(q):startRun(q);
 function openModes(it){clearT();S.modeItem=it;$('#modetitle').textContent=it.title;
-  $('#modegrid').innerHTML=it.members.map((m,i)=>`<div class="mcd" data-i="${i}">${scene(...m.art)}<h4>${m.group.mode}</h4><small>${ic(CATEGORIES[m.category].icon)} ${CATEGORIES[m.category].players}</small><p>${m.description}</p><button class="pill">${ic('gamepad-2')} Play</button></div>`).join('');
+  $('#modegrid').innerHTML=it.members.map((m,i)=>`<div class="mcd" data-i="${i}" role="button" tabindex="0">${scene(...m.art)}<h4>${m.group.mode}</h4><small>${ic(CATEGORIES[m.category].icon)} ${CATEGORIES[m.category].players}</small><p>${m.description}</p><button class="pill">${ic('gamepad-2')} Play</button></div>`).join('');
   show('s-mode')}
 $('#modegrid').onclick=e=>{const c=e.target.closest('.mcd');if(!c)return;const m=S.modeItem.members[+c.dataset.i];{const why=Games.blocker(m,{online:online()});if(why)return toast(why)}go([m])};
 $('#fback').onclick=openHub;
@@ -129,7 +133,7 @@ async function playRound(){
 // how to play this game on the device in use (updates if the player switches to keyboard or a gamepad)
 function introControls(g){const c=controlPrompt(g);$('#gctl').innerHTML=`${ic(c.device==='keyboard'?'keyboard':c.device==='gamepad'?'gamepad-2':c.device==='mouse'?'mouse-pointer':'hand')} <span>${c.text}${c.ok?'':` <small>${c.note}</small>`}</span>`}
 Input.onDevice(()=>{if(SESSION&&$('#s-intro').classList.contains('active'))introControls(SESSION.game)});
-const badge=i=>i===0?ic('trophy'):i<3?ic('medal'):i+1;
+const badge=i=>`<span class="plc" aria-label="Place ${i+1}">${i===0?ic('trophy'):i<3?ic('medal'):''}<b>${i+1}</b></span>`;
 function results(g,order){
   S.key=null;const race=S.queue.length>1;
   // shared result format (session.js): equal k = same place = same points; sat-out players score 0
