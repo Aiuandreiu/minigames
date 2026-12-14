@@ -453,3 +453,58 @@ svg:not(.ic) :is(path,rect,circle,ellipse,line,polyline,polygon)[stroke-width="1
 .gcard{position:relative}
 .gcard.solo{opacity:.55;filter:grayscale(.7)}
 .gcard .ribbon{position:absolute;top:.9rem;right:-.2rem;z-index:2;background:var(--ink);color:#fff;font-size:.7rem;font-weight:900;padding:.15rem .5rem;border-radius:.3rem;letter-spacing:.05em}
+
+/* ===== phones: safe areas (notch, clock, home bar), no scrollbars, layouts that fit wider fonts ===== */
+:root{--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px)}
+/* the wood table covers the whole screen, including behind the clock and the home bar */
+html{background:#e8c896}
+#app{background:#efd5a8 url(../assets/table.webp) center/cover no-repeat}
+.screen{padding:calc(1.6rem + var(--st)) calc(3rem + var(--sr)) calc(1.4rem + var(--sb)) calc(3rem + var(--sl))}
+#gback{top:calc(.8rem + var(--st));left:calc(.8rem + var(--sl))}
+#toast{bottom:calc(11rem + var(--sb))}
+#netwait{bottom:calc(1.2rem + var(--sb))}
+/* no visible scrollbars anywhere (lists still scroll with a finger) */
+html *{scrollbar-width:none}html ::-webkit-scrollbar{display:none}
+.ts{display:none}
+#restitle,#gtitle{text-align:center}
+@media(max-aspect-ratio:1/1){
+ .screen{padding:calc(1rem + var(--st)) calc(1rem + var(--sr)) calc(1rem + var(--sb)) calc(1rem + var(--sl))}
+ /* every screen with a back button leaves room for it under the clock */
+ .screen:not(#s-home){padding-top:calc(3.9rem + var(--st))}
+ #s-hub{padding-top:calc(1rem + var(--st))}
+ /* home: everything fits on one screen, no scrolling */
+ .homewrap{overflow:hidden;gap:1rem;padding-top:.5rem;justify-content:center}
+ .homewrap .logo{font-size:3.6rem}
+ .homecard{gap:.75rem;padding:1.1rem 1.2rem}
+ .homecard .ttl{font-size:.85rem;margin-bottom:.35rem}
+ .av{width:2.9rem;height:2.9rem}.avatars{gap:.4rem}
+ .cs{width:1.9rem;height:1.9rem}.swatches{gap:.45rem}
+ .homecard .bigbtn{font-size:1.25rem;padding:.65rem 1rem}
+ .homecard .in{font-size:1.2rem;padding:.5rem}
+ .homefoot{min-height:2rem}
+ /* hub: logo with the buttons beside it, room info on its own line, 2 x 2 cards that always fit */
+ .hubtop{flex-wrap:wrap;gap:.6rem;align-items:center;padding-top:0;padding-left:5.4rem}
+ .hub-logo{flex:1;min-width:0}.hub-logo .logo{font-size:2.1rem}
+ .hubright{flex:none;align-items:stretch}.hubright .btns{flex-direction:column;gap:.4rem}
+ .hubright .btns .pill{font-size:.85rem;padding:.4rem .7rem;justify-content:flex-start}
+ .room{width:100%;justify-content:center;font-size:.85rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .cards{grid-template-columns:1fr 1fr;grid-auto-rows:1fr;overflow:hidden;gap:.8rem;padding:.3rem 0}
+ .mcard{min-height:0;border-width:.25rem;border-radius:1.3rem;padding:.5rem .5rem .7rem}
+ .mcard .scene{border-radius:.9rem}
+ .mcard h3{font-size:1.45rem}.mcard p{font-size:.8rem}
+ .mcard.sel{transform:scale(1.02)}
+ /* player dock: cards share the width; with 4+ players only the faces show */
+ .pcard{flex:1;min-width:0}
+ .dockp.crowd .pcard .tx{display:none}.dockp.crowd .pcard{justify-content:center;padding:.25rem}
+ /* free play: the six filter tabs always fit in one row, with short labels */
+ .tabs{display:grid;grid-template-columns:repeat(6,1fr);width:100%;overflow:hidden;box-sizing:border-box;padding:.3rem;gap:.3rem}
+ .tab{min-width:0;padding:.4rem .1rem;font-size:.75rem}
+ .tab .tl{display:none}.tab .ts{display:block}
+ .fhead .rainbow{font-size:2.1rem}
+ /* results */
+ .rainbow{font-size:2.6rem}
+ .rank .nm{font-size:1.2rem}.rank .n{font-size:1.5rem}
+}
+@media(max-aspect-ratio:1/1){.hubtop{flex-wrap:nowrap;align-items:flex-start}.hub-logo{flex:none}.hubright{flex:1;min-width:0}}
+@media(max-aspect-ratio:1/1){.room{justify-content:flex-start;display:block;text-align:center}.room .ic{vertical-align:-.15em;margin-right:.3rem}}
+@media(max-aspect-ratio:1/1){.room{white-space:normal;font-size:.75rem;line-height:1.25;padding:.35rem .6rem}}

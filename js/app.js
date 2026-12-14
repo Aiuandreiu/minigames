@@ -63,7 +63,7 @@ function renderDocks(){
   const solo=S.mode==='solo',ctl=solo||isHost(),nb=S.players.filter(p=>p.bot).length;
   const html=S.players.map((p,i)=>`<div class="pcard${p.me?' me':''}" style="--c:${pc(p)[0]};--tint:${pc(p)[1]}">${av(p,S.players.length>5?2.5:3.2)}<div class="tx"><b>${p.name.toUpperCase()}</b>${online()?`<small>${p.id==='host'?'Host':p.bot?'Bot':p.me?'You':'Online'}</small>`:''}</div></div>`).join('')+
    (ctl?`<div class="botctl"><button id="bp" aria-label="Add bot">${ic('plus')}</button><button id="bm" aria-label="Remove bot">${ic('minus')}</button></div>`:'');
-  $$('.dockp').forEach(d=>{d.innerHTML=html;d.classList.toggle('many',S.players.length>5)});
+  $$('.dockp').forEach(d=>{d.innerHTML=html;d.classList.toggle('many',S.players.length>5);d.classList.toggle('crowd',S.players.length>3)});
   if(ctl){$$('#bp').forEach(b=>b.onclick=()=>{if(addBot()){if(solo)S.nbots=S.players.length-1;solo?renderDocks():pushLobby()}});
     $$('#bm').forEach(b=>b.onclick=()=>{if(solo){if(S.players.length>2){S.players.pop();S.nbots=S.players.length-1;renderDocks()}}else{const i=S.players.map(p=>!!p.bot).lastIndexOf(true);if(i>=0){S.players.splice(i,1);pushLobby()}}})}
   $('#roompill').innerHTML=solo?`${ic('bot')} SOLO · ${S.players.length} PLAYERS · ${diffName().toUpperCase()} BOTS`:`${ic('wifi')} ROOM ${S.code} · ${S.players.length} PLAYERS${nb?' · '+diffName().toUpperCase()+' BOTS':''}`;
@@ -81,7 +81,8 @@ function startHub(){if(guestBlock())return;if(S.sel==='roulette')go(shuffle(race
 $('#hubgo').onclick=()=>{if(guestBlock())return;const m=MODES.find(x=>x.id===S.sel);m.soon?toast(m.t+' is coming soon!'):startHub()};
 
 // ---- free play
-const TABS=[['all','layout-grid','All','#f3e6c9'],['ffa','users','Free-for-All','#d9ecfc'],['1v3','users','1 vs 3','#fdf0c4'],['2v2','users-round','2 vs 2','#d6f1de'],['duel','swords','Duel','#fbd9d9'],['fav','star','Favorites','#f3e6c9']];
+// [filter, icon, label, colour, short label for phones]
+const TABS=[['all','layout-grid','All','#f3e6c9','All'],['ffa','users','Free-for-All','#d9ecfc','Free'],['1v3','users','1 vs 3','#fdf0c4','1v3'],['2v2','users-round','2 vs 2','#d6f1de','2v2'],['duel','swords','Duel','#fbd9d9','Duel'],['fav','star','Favorites','#f3e6c9','Favs']];
 const PL={ffa:'Everyone plays',duel:'2 players','1v3':'1 vs 3 (4 players)','2v2':'2 vs 2 (4 players)'};
 const ITEMS=[];
 G.filter(g=>g.play).forEach(g=>{
@@ -92,7 +93,7 @@ function openFree(){clearT();if(isHost()){N.inRun=false;toAll({t:'hub',free:1})}
   $('#fsub').textContent=isGuest()?'The host picks the game • '+S.players.length+' Players':'Choose any game to play! • '+S.players.length+' Players • '+diffName()+' bots';
   renderFree();renderDocks();show('s-free')}
 function renderFree(){
-  $('#tabs').innerHTML=TABS.map(t=>`<button class="tab${S.filter===t[0]?' on':''}" data-f="${t[0]}" style="--tc:${t[3]}">${ic(t[1])}${t[2]}</button>`).join('');
+  $('#tabs').innerHTML=TABS.map(t=>`<button class="tab${S.filter===t[0]?' on':''}" data-f="${t[0]}" style="--tc:${t[3]}">${ic(t[1])}<span class="tl">${t[2]}</span><span class="ts">${t[4]}</span></button>`).join('');
   const list=ITEMS.filter(it=>S.filter==='all'||(S.filter==='fav'?S.favs.includes(it.id):it.cats.includes(S.filter)));
   const solo=it=>online()&&!it.members.some(m=>m.net);
   $('#ggrid').innerHTML=list.length?list.map(it=>`<div class="gcard${S.gsel===it.id?' sel':''}${solo(it)?' solo':''}" data-id="${it.id}">${solo(it)?'<span class="ribbon">SOLO ONLY</span>':''}${S.favs.includes(it.id)?`<span class="fav">${ic('star')}</span>`:''}${scene(...it.art)}<h4>${it.title}</h4><small>${ic(CAT[it.cats[0]][1])} ${it.members.length>1?it.members.length+' modes':CAT[it.cats[0]][0]}</small></div>`).join(''):'<p style="grid-column:1/-1;text-align:center;color:var(--sub);font-size:1.3rem">No games here yet.</p>';
