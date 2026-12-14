@@ -511,3 +511,14 @@ html *{scrollbar-width:none}html ::-webkit-scrollbar{display:none}
 
 /* free play in portrait: 2 games per row on phones, 3 or 4 when the window is wider */
 @media(max-aspect-ratio:1/1){@container (min-width:34rem){.ggrid{--cols:3}}@container (min-width:46rem){.ggrid{--cols:4}}}
+
+/* ---- shared lifecycle / input (js/session.js, js/input.js) */
+.ctlp{display:flex;align-items:center;justify-content:center;gap:.5rem;margin:.6rem 0 0;font-weight:800;color:var(--ink)}
+.ctlp small{display:block;font-weight:700;color:#c0392b}
+#pause{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:rgba(40,25,10,.55)}
+#pause[hidden]{display:none}
+.pausebox{display:flex;flex-direction:column;gap:.7rem;min-width:min(20rem,86vw);text-align:center}
+.pausebox h3{margin:0 0 .3rem;font-size:1.8rem;display:flex;gap:.5rem;align-items:center;justify-content:center}
+/* while a game runs: no text selection, long-press menus or page panning on the play area */
+body.playing{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+body.playing .screen.fs.active{touch-action:none}

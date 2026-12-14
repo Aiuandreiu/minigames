@@ -26,4 +26,8 @@ async function oddOneOut(done){
 }
 
 const thOdd=()=>TH(`<rect x="12" y="12" width="76" height="76" rx="14" fill="#fff" ${sk(4)}/>${[0,1,2,3,4,5,6,7,8].map(i=>`<circle cx="${30+(i%3)*20}" cy="${30+Math.floor(i/3)*20}" r="7" fill="${i===5?'#ffb0b0':'#ef4b4b'}" ${sk(1.5)}/>`).join('')}`);
-game({id:'odd',play:1,title:'Odd One Out',cat:'ffa',diff:2,ctrl:['hand','Tap the tile that is different.'],how:'Every tile is the same except one: a slightly different shade, a smaller fish or one facing the other way. Tap it first! One guess per round, and the grid gets bigger each time.',run:oddOneOut,art:['#7fd6a4',[],thOdd]});
+registerGame({id:'odd',title:'Odd One Out',category:'ffa',difficulty:2,players:{min:2,max:8},duration:45,modes:{online:true},
+  description:'Every tile is the same except one: a slightly different shade, a smaller fish or one facing the other way. Tap it first! One guess per round, and the grid gets bigger each time.',
+  controls:{icon:'hand',touch:'Tap the tile that is different.'},
+  run:oddOneOut,
+  art:['#7fd6a4',[],thOdd]});

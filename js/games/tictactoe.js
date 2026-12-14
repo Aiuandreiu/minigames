@@ -10,7 +10,7 @@ function tMini(b,t){const w=tWin(b),e=b.filter(x=>x<0).length;if(w)return[b[w[0]
 async function ticTacToe(done){
   const{me,opp,pl}=duelPair();
   const box=$('#ttb'),wins=[0,0],first=duelFirst(me,opp);
-  S.cleanup=()=>{box.onclick=null};
+  onCleanup(()=>{box.onclick=null});
   show('s-ttt');stripDuel(pl);
   const human=()=>new Promise(res=>{box.onclick=e=>{const d=e.target.closest('[data-i]');if(!d||d.disabled)return;box.onclick=null;res(+d.dataset.i)}});
   for(let r=1;r<=3||(wins[0]===wins[1]&&r<=5);r++){
@@ -34,4 +34,8 @@ async function ticTacToe(done){
 }
 
 const thTtt=()=>TH(`<path d="M38 14V86M62 14V86M14 38H86M14 62H86" fill="none" ${sk(4)}/><path d="M18 18L32 32M32 18L18 32" fill="none" stroke="#ef4b4b" stroke-width="4" stroke-linecap="round"/><circle cx="50" cy="50" r="7" fill="none" stroke="#3a78f0" stroke-width="4"/><path d="M68 68L82 82M82 68L68 82" fill="none" stroke="#ef4b4b" stroke-width="4" stroke-linecap="round"/>`);
-game({id:'ttt',play:1,title:'Tic Tac Toe',cat:'duel',diff:1,ctrl:['hand','Tap an empty square.'],how:'2 players only! Three rounds — get three in a row to win a round. Most round wins takes the game.',run:ticTacToe,art:['#c59bf5',[],()=>bn('ttt')]});
+registerGame({id:'ttt',title:'Tic Tac Toe',category:'duel',difficulty:1,players:{min:2,max:2},duration:60,modes:{online:true,pausable:true},
+  description:'2 players only! Three rounds — get three in a row to win a round. Most round wins takes the game.',
+  controls:{icon:'hand',touch:'Tap an empty square.'},
+  run:ticTacToe,
+  art:['#c59bf5',[],()=>bn('ttt')]});

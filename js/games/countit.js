@@ -8,7 +8,7 @@ async function countIt(done){
   const ROUNDS=seeded(()=>[{t:'sheep',n:r(6,10),d:0},{t:'sheep',n:r(10,15),d:0},{t:'pig',n:r(7,12),d:r(4,7)},{t:'sheep',n:r(12,18),d:r(6,10)}]);
   st.innerHTML=`<div class="meadow" id="mead"></div><div class="cguess" id="cig" hidden><div class="cnum" id="cnum">?</div><div class="keypad" id="ckp">${[1,2,3,4,5,6,7,8,9,'⌫',0,'✓'].map(k=>`<button class="mg-btn${k==='✓'?' ok':''}">${k}</button>`).join('')}</div></div>`;
   const mead=$('#mead'),gbox=$('#cig'),num=$('#cnum'),msg=t=>$('#mmsg').textContent=t;
-  let anims=[];S.cleanup=()=>anims.forEach(a=>a.cancel());
+  let anims=[];onCleanup(()=>anims.forEach(a=>a.cancel()));
   for(let k=0;k<ROUNDS.length;k++){
     const R0=ROUNDS[k],other=R0.t==='sheep'?'pig':'sheep',kinds=seeded(()=>shuffle([...Array(R0.n).fill(R0.t),...Array(R0.d).fill(other)])),span=4.5+kinds.length*.17;
     tagPts(pts);mead.hidden=false;gbox.hidden=true;mead.innerHTML='';
@@ -38,4 +38,8 @@ async function countIt(done){
 }
 
 const thCount=()=>TH(`<rect x="8" y="16" width="84" height="68" rx="14" fill="#8fd16a" ${sk(4)}/><g transform="translate(14 28) scale(.72)">${CI.sheep.svg.replace(/^<svg[^>]*>|<\/svg>$/g,'')}</g>`);
-game({id:'count',play:1,title:'Count It',cat:'ffa',diff:2,ctrl:['hand','Count the animals, then type your number and press ✓.'],how:'Animals run across the meadow. Count the ones you are asked for (watch out, later rounds mix in other animals!). Then type your guess. The closest guess scores the most, and an exact count earns a bonus.',run:countIt,art:['#8fd16a',[],thCount]});
+registerGame({id:'count',title:'Count It',category:'ffa',difficulty:2,players:{min:2,max:8},duration:60,modes:{online:true},
+  description:'Animals run across the meadow. Count the ones you are asked for (watch out, later rounds mix in other animals!). Then type your guess. The closest guess scores the most, and an exact count earns a bonus.',
+  controls:{icon:'hand',touch:'Count the animals, then type your number and press ✓.',keyboard:'Count the animals, type the number and press ENTER.'},
+  run:countIt,
+  art:['#8fd16a',[],thCount]});

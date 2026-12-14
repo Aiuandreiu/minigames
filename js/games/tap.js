@@ -20,4 +20,8 @@ function tapRace(done){
 }
 
 const thTap=()=>TH(`<circle cx="50" cy="56" r="32" fill="#ffd23f" ${sk(4)}/><circle cx="50" cy="56" r="18" fill="#fff0a8" ${sk(2.5)}/><path d="M18 24L26 32M50 12V22M82 24L74 32" fill="none" ${sk(2.5)}/>`);
-game({id:'tap',play:1,title:'Sprint Tap',cat:'ffa',diff:1,ctrl:['hand','Tap or press SPACE to run!'],how:'Tap as fast as you can. First to the flag wins!',run:tapRace,art:['#6fd08c',[],()=>bn('tap')]});
+registerGame({id:'tap',title:'Sprint Tap',category:'ffa',difficulty:1,players:{min:2,max:8},duration:15,modes:{online:true},
+  description:'Tap as fast as you can. First to the flag wins!',
+  controls:{icon:'hand',touch:'Tap the button as fast as you can to run!',keyboard:'Press SPACE as fast as you can to run!',gamepad:'Press A as fast as you can to run!'},
+  run:tapRace,
+  art:['#6fd08c',[],()=>bn('tap')]});

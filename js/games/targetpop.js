@@ -11,10 +11,10 @@ function targetPop(done){
     b.style.left=x+'%';b.style.top=y+'%';
     b.onpointerdown=e=>{e.stopPropagation();buzz();sc[me.id]++;netSend('n',sc[me.id]);tags();
       const f=document.createElement('i');f.className='burst';f.style.left=x+'%';f.style.top=y+'%';A.appendChild(f);setTimeout(()=>f.remove(),400);spawn()};
-    A.appendChild(b);clearTimeout(miss);miss=later(spawn,1100)};
+    A.appendChild(b);cancelLater(miss);miss=later(spawn,1100)};
   spawn();netOn('n',(p,n)=>{sc[p.id]=Math.max(sc[p.id],n);tags()});
   const tick=setInterval(()=>{bots.forEach(p=>{if(Math.random()<rate[p.id]*.12){sc[p.id]++;netSend('n',sc[p.id],p)}});tags()},100);
-  S.cleanup=()=>clearInterval(tick);
+  onCleanup(()=>clearInterval(tick));
   later(async()=>{over=true;clearInterval(tick);A.querySelectorAll('.target').forEach(e=>e.remove());
     // online: everyone's final count, so a pop sent in the last moment still counts
     Object.assign(sc,await netGather('end',Object.fromEntries(S.players.filter(owned).map(p=>[p.id,sc[p.id]])),4000,0));
@@ -22,4 +22,8 @@ function targetPop(done){
 }
 
 const thPop=()=>TH(`<circle cx="50" cy="50" r="34" fill="#3a78f0" ${sk(4)}/><circle cx="50" cy="50" r="21" fill="#fff" ${sk(2.5)}/><circle cx="50" cy="50" r="8" fill="#ef4b4b" ${sk(2.5)}/><path d="M80 12L84 22L94 26L84 30L80 40L76 30L66 26L76 22Z" fill="#ffd23f" ${sk(2.5)}/>`);
-game({id:'pop',play:1,title:'Target Pop',cat:'ffa',diff:2,ctrl:['crosshair','Tap targets before they move!'],how:'Pop as many targets as you can in 10 seconds.',run:targetPop,art:['#ffd966',[],()=>bn('pop')]});
+registerGame({id:'pop',title:'Target Pop',category:'ffa',difficulty:2,players:{min:2,max:8},duration:15,modes:{online:true},
+  description:'Pop as many targets as you can in 10 seconds.',
+  controls:{icon:'crosshair',touch:'Tap the targets before they move!'},
+  run:targetPop,
+  art:['#ffd966',[],()=>bn('pop')]});

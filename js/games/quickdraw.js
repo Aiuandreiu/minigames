@@ -1,6 +1,6 @@
 async function quickDraw(done){
   const box=$('#drawbox'),P=S.players,R=3,pts=Object.fromEntries(P.map(p=>[p.id,0])),best=Object.fromEntries(P.map(p=>[p.id,Infinity]));
-  S.cleanup=()=>{box.onpointerdown=null};
+  onCleanup(()=>{box.onpointerdown=null});
   const set=(cls,icon,txt)=>{box.className='draw '+cls;$('#drawlt').innerHTML=ic(icon);$('#drawtx').textContent=txt};
   show('s-draw');const tags=()=>P.forEach(p=>stripTag(p,pts[p.id]+' pts'));tags();
   for(let r=1;r<=R;r++){
@@ -26,4 +26,8 @@ async function quickDraw(done){
 }
 
 const thDraw=()=>TH(`<circle cx="50" cy="50" r="34" fill="#2fb35e" ${sk(4)}/><path d="M55 26L38 54H50L45 74L63 46H51Z" fill="#fff" ${sk(2.5)}/>`);
-game({id:'draw',play:1,title:'Quick Draw',cat:'ffa',diff:2,ctrl:['zap','Tap the moment it turns green!'],how:'Three rounds! Wait for GREEN, then tap. The fastest each round scores the most — too early and you score nothing.',run:quickDraw,art:['#ff8fa3',[],()=>bn('draw')]});
+registerGame({id:'draw',title:'Quick Draw',category:'ffa',difficulty:2,players:{min:2,max:8},duration:20,modes:{online:true},
+  description:'Three rounds! Wait for GREEN, then tap. The fastest each round scores the most — too early and you score nothing.',
+  controls:{icon:'zap',touch:'Tap the moment it turns green!',keyboard:'Press SPACE the moment it turns green!',gamepad:'Press A the moment it turns green!'},
+  run:quickDraw,
+  art:['#ff8fa3',[],()=>bn('draw')]});

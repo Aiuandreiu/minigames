@@ -21,7 +21,7 @@ async function stopWatcher(done){
   const draw=(i,f)=>{const cv=cvs[i],x=cv.getContext('2d'),at=swAtlas(pcol(P[i]));x.clearRect(0,0,cv.width,cv.height);if(!at)return;
     x.drawImage(at,f*SW.cw,0,SW.cw,SW.ch,0,0,SW.cw,SW.ch);};
   const drawAll=f=>P.forEach((_,i)=>draw(i,f));
-  {let left=false;S.cleanup=()=>{left=true};await Promise.race([whenLoaded(SW.img),new Promise(r=>setTimeout(r,1500))]);if(left)return}
+  {let left=false;onCleanup(()=>{left=true});await Promise.race([whenLoaded(SW.img),new Promise(r=>setTimeout(r,1500))]);if(left)return}
   const R=P.map(p=>({p,t:null})),disp=i=>$('#spd'+i),fmt=v=>v.toFixed(2);
   let start=0,phase='show',allRes=null,over=false;
   const setD=(i,t,hid)=>{const d=disp(i);d.textContent=t;d.classList.toggle('hid',!!hid)};
@@ -32,7 +32,7 @@ async function stopWatcher(done){
     if(R.every(x=>x.t!==null))allRes&&allRes()};
   grid.onpointerdown=e=>{if(e.target.closest('.spod')?.dataset.i==String(mi)&&e.target.closest('.spch'))stop(mi)};
   S.key=()=>stop(mi);
-  S.cleanup=()=>{over=true;S.key=null;grid.onpointerdown=null;allRes=null};
+  onCleanup(()=>{over=true;S.key=null;grid.onpointerdown=null;allRes=null});
   show('s-sw');drawAll(0);
   R.forEach((_,i)=>setD(i,fmt(T),false));msg('Remember the time!');
   await sleep(SHOW);if(over)return;
@@ -58,4 +58,8 @@ async function stopWatcher(done){
 }
 
 const thSw=()=>TH(`<rect x="43" y="8" width="14" height="10" rx="3" fill="#ffd23f" ${sk(4)}/><circle cx="50" cy="56" r="34" fill="#fff" ${sk(4)}/><circle cx="50" cy="56" r="26" fill="#9bf0d8" ${sk(2.5)}/><path d="M50 56L50 38M50 56L63 64" fill="none" ${sk(4)}/><circle cx="50" cy="56" r="4" fill="#1b1b2f"/><path d="M76 24L83 17" fill="none" ${sk(4)}/>`);
-game({id:'stopw',play:1,title:'Stop Watcher',cat:'ffa',diff:2,ctrl:['hand','Press your button when you think the target time has passed.'],how:'2–8 players! Memorise the target time on your clock. Then it hides — press your button exactly when you think that time has passed. The closest to the target wins!',run:stopWatcher,art:['#5fd0c8',[],()=>thSw()]});
+registerGame({id:'stopw',title:'Stop Watcher',category:'ffa',difficulty:2,players:{min:2,max:8},duration:30,modes:{online:true},
+  description:'2–8 players! Memorise the target time on your clock. Then it hides — press your button exactly when you think that time has passed. The closest to the target wins!',
+  controls:{icon:'hand',touch:'Tap your button when you think the target time has passed.',keyboard:'Press SPACE when you think the target time has passed.',gamepad:'Press A when you think the target time has passed.'},
+  run:stopWatcher,
+  art:['#5fd0c8',[],()=>thSw()]});

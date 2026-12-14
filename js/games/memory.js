@@ -21,7 +21,7 @@ function memoryGame(mode,done){
       $('#memmsg').textContent=found===np?'Board cleared!':'Time up!';
       later(()=>done(rows.map(r=>({p:r.p,txt:r.fin?'Cleared in '+r.tm.toFixed(1)+'s':r.n+'/'+np+' pairs'}))),1200)};
     const tick=setInterval(()=>{if(over)return;side();if(el()>=LIM)end()},250);
-    S.cleanup=()=>{clearInterval(tick);board.onclick=null};
+    onCleanup(()=>{clearInterval(tick);board.onclick=null});
     side();
     board.onclick=e=>{const b=e.target.closest('[data-i]');if(!b||busy||over)return;const i=+b.dataset.i;if(up.has(i)||matched.has(i))return;buzz();flip(i,true);up.add(i);
       if(first<0){first=i;return}
@@ -48,7 +48,7 @@ function memoryGame(mode,done){
   const botSecond=a=>{const R=recalled().filter(([i,v])=>i!==a&&v===deck[a]);if(R.length)return R[0][0];
     const un=free(a).filter(i=>!seen.has(i)),pool=un.length?un:free(a);return pool[Math.random()*pool.length|0]};
   const pick=()=>new Promise(res=>{board.onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;const i=+b.dataset.i;if(up.has(i)||matched.has(i))return;board.onclick=null;res(i)}});
-  S.cleanup=()=>{board.onclick=null};
+  onCleanup(()=>{board.onclick=null});
   return (async()=>{
     let t=0;
     while(left>0){
@@ -68,6 +68,18 @@ function memoryGame(mode,done){
 }
 
 const thMem=()=>TH(`<rect x="12" y="14" width="34" height="34" rx="8" fill="#f6a1d8" ${sk(4)}/><rect x="54" y="14" width="34" height="34" rx="8" fill="#fff" ${sk(4)}/><circle cx="71" cy="31" r="8" fill="#ffd23f" ${sk(2.5)}/><rect x="12" y="54" width="34" height="34" rx="8" fill="#fff" ${sk(4)}/><circle cx="29" cy="71" r="8" fill="#3a78f0" ${sk(2.5)}/><rect x="54" y="54" width="34" height="34" rx="8" fill="#f6a1d8" ${sk(4)}/>`);
-game({id:'mem',grp:'mem',gt:'Memory Pairs',mode:'Free-for-All',play:1,title:'Memory Pairs',cat:'ffa',diff:1,ctrl:['hand','Tap two cards to find a pair.'],how:'Match all the pairs as fast as you can. Fastest board wins!',run:d=>memoryGame('ffa',d),art:['#f6a1d8',[],()=>bn('mem')]});
-game({id:'memd',grp:'mem',gt:'Memory Pairs',mode:'Duel',play:1,norace:1,title:'Memory Pairs: Duel',cat:'duel',diff:2,ctrl:['hand','Tap two cards to find a pair.'],how:'2 players only! Take turns flipping two cards. A match earns a point and another turn. Most pairs wins.',run:d=>memoryGame('duel',d),art:['#f6a1d8',[],()=>bn('mem')]});
-game({id:'mem22',grp:'mem',gt:'Memory Pairs',mode:'2 vs 2',play:1,norace:1,title:'Memory Pairs: 2 vs 2',cat:'2v2',diff:2,ctrl:['hand','Tap two cards to find a pair.'],how:'Two teams of two take turns flipping cards. Pairs count for the whole team.',run:d=>memoryGame('2v2',d),art:['#f6a1d8',[],()=>bn('mem')]});
+registerGame({id:'mem',title:'Memory Pairs',category:'ffa',difficulty:1,players:{min:2,max:8},duration:60,group:{id:'mem',title:'Memory Pairs',mode:'Free-for-All'},
+  description:'Match all the pairs as fast as you can. Fastest board wins!',
+  controls:{icon:'hand',touch:'Tap two cards to find a pair.'},
+  run:d=>memoryGame('ffa',d),
+  art:['#f6a1d8',[],()=>bn('mem')]});
+registerGame({id:'memd',title:'Memory Pairs: Duel',category:'duel',difficulty:2,players:{min:2,max:2},duration:150,modes:{party:false,pausable:true},group:{id:'mem',title:'Memory Pairs',mode:'Duel'},
+  description:'2 players only! Take turns flipping two cards. A match earns a point and another turn. Most pairs wins.',
+  controls:{icon:'hand',touch:'Tap two cards to find a pair.'},
+  run:d=>memoryGame('duel',d),
+  art:['#f6a1d8',[],()=>bn('mem')]});
+registerGame({id:'mem22',title:'Memory Pairs: 2 vs 2',category:'2v2',difficulty:2,players:{min:2,max:4},duration:150,modes:{party:false,pausable:true},group:{id:'mem',title:'Memory Pairs',mode:'2 vs 2'},
+  description:'Two teams of two take turns flipping cards. Pairs count for the whole team.',
+  controls:{icon:'hand',touch:'Tap two cards to find a pair.'},
+  run:d=>memoryGame('2v2',d),
+  art:['#f6a1d8',[],()=>bn('mem')]});

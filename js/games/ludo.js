@@ -38,7 +38,7 @@ async function ludo(done){
       if(q<0)s+=40;if(q>=0&&nq>50)s+=25;s+=nq*.3;if(s>bs){bs=s;bi=i}}return bi};
   let pickRes=null;
   board.onclick=e=>{const t=e.target.closest('.lt.ok');if(!t||!pickRes)return;const r=pickRes;pickRes=null;r(+t.dataset.i)};
-  S.cleanup=()=>{board.onclick=null;btn.onclick=null;pickRes=null};
+  onCleanup(()=>{board.onclick=null;btn.onclick=null;pickRes=null});
   show('s-ludo');stripDuel(pl);place();
   let turn=Math.random()<.5?0:1,res=-1,sixes=0;
   while(res<0){
@@ -62,4 +62,8 @@ async function ludo(done){
 }
 
 const thLudo=()=>TH(`<rect x="12" y="14" width="56" height="56" rx="12" fill="#fff" ${sk(4)}/><circle cx="28" cy="30" r="5" fill="${OL}"/><circle cx="40" cy="42" r="5" fill="${OL}"/><circle cx="52" cy="54" r="5" fill="${OL}"/><circle cx="70" cy="72" r="18" fill="#ef4b4b" ${sk(4)}/><circle cx="70" cy="72" r="7" fill="#ff9a9a" ${sk(2.5)}/>`);
-game({id:'ludo',play:1,norace:1,title:'Ludo',cat:'duel',diff:2,ctrl:['hand','Roll the dice, then tap a token to move it.'],how:'2 players only! Roll a 6 to bring a token out, race all four around the board and home. Land on an opponent to send them back to base. A 6 gives you another roll.',run:ludo,art:['#ffcf6b',[],()=>bn('ludo')]});
+registerGame({id:'ludo',title:'Ludo',category:'duel',difficulty:2,players:{min:2,max:2},duration:300,modes:{party:false,pausable:true},
+  description:'2 players only! Roll a 6 to bring a token out, race all four around the board and home. Land on an opponent to send them back to base. A 6 gives you another roll.',
+  controls:{icon:'hand',touch:'Tap Roll, then tap a token to move it.'},
+  run:ludo,
+  art:['#ffcf6b',[],()=>bn('ludo')]});

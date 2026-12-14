@@ -54,4 +54,8 @@ async function connect4(done){
 }
 
 const thC4=()=>{const m=['r','y','','y','r','y','','y','r'];return TH(`<rect x="10" y="12" width="80" height="76" rx="12" fill="#3a78f0" ${sk(4)}/>`+m.map((v,i)=>`<circle cx="${30+i%3*20}" cy="${32+(i/3|0)*18}" r="8" fill="${v==='r'?'#ef4b4b':v==='y'?'#ffd23f':'#eaf6ff'}" ${sk(2.5)}/>`).join(''))};
-game({id:'c4',play:1,title:'Connect Four',cat:'duel',diff:2,ctrl:['hand','Tap a column, or use ← → and SPACE.'],how:'2 players only! Drop chips and connect four in a row before your opponent does.',run:connect4,art:["#6fd3b2",[],()=>bn('c4')]});
+registerGame({id:'c4',title:'Connect Four',category:'duel',difficulty:2,players:{min:2,max:2},duration:120,modes:{online:true,pausable:true},
+  description:'2 players only! Drop chips and connect four in a row before your opponent does.',
+  controls:{icon:'hand',touch:'Tap a column to drop your chip.',keyboard:'Use ← → to aim and SPACE to drop.',gamepad:'Use the D-pad to aim and A to drop.'},
+  run:connect4,
+  art:["#6fd3b2",[],()=>bn('c4')]});

@@ -38,9 +38,17 @@ function tugOfWar(mode,done){
     $('#tugbtn').onpointerdown=tap;S.key=e=>{if(e.code==='Space'||e.key==='Enter')tap()};
     render();S.raf=requestAnimationFrame(loop);
   };
-  let gone=false;S.cleanup=()=>{gone=true};whenLoaded(HERO.img).then(()=>{if(!gone)go()});
+  let gone=false;onCleanup(()=>{gone=true});whenLoaded(HERO.img).then(()=>{if(!gone)go()});
 }
 
 const thTug=()=>TH(`<path d="M12 56H88" fill="none" ${sk(6)}/><path d="M12 56H88" fill="none" stroke="#d9a066" stroke-width="2.5"/><path d="M50 56V26" fill="none" ${sk(4)}/><path d="M50 26L68 33L50 40Z" fill="#ef4b4b" ${sk(2.5)}/><circle cx="18" cy="56" r="11" fill="#ef4b4b" ${sk(4)}/><circle cx="82" cy="56" r="11" fill="#3a78f0" ${sk(4)}/>`);
-game({id:'tug',grp:'tug',gt:'Tug of War',mode:'Duel',play:1,norace:1,title:'Tug of War: Duel',cat:'duel',diff:1,ctrl:['hand','Tap as fast as you can to pull!'],how:'2 players only! Tap as fast as you can and drag the knot over your line.',run:d=>tugOfWar('duel',d),art:['#5ec8d8',[],()=>bn('tug')]});
-game({id:'tug13',grp:'tug',gt:'Tug of War',mode:'1 vs 3',play:1,title:'Tug of War: 1 vs 3',cat:'1v3',diff:2,ctrl:['hand','Tap as fast as you can to pull!'],how:'One player pulls against a team of three (but pulls extra hard). Drag the knot over your line!',run:d=>tugOfWar('1v3',d),art:['#5ec8d8',[],()=>bn('tug')]});
+registerGame({id:'tug',title:'Tug of War: Duel',category:'duel',difficulty:1,players:{min:2,max:2},duration:15,modes:{party:false},group:{id:'tug',title:'Tug of War',mode:'Duel'},
+  description:'2 players only! Tap as fast as you can and drag the knot over your line.',
+  controls:{icon:'hand',touch:'Tap as fast as you can to pull!',keyboard:'Press SPACE as fast as you can to pull!',gamepad:'Press A as fast as you can to pull!'},
+  run:d=>tugOfWar('duel',d),
+  art:['#5ec8d8',[],()=>bn('tug')]});
+registerGame({id:'tug13',title:'Tug of War: 1 vs 3',category:'1v3',difficulty:2,players:{min:2,max:4},duration:20,group:{id:'tug',title:'Tug of War',mode:'1 vs 3'},
+  description:'One player pulls against a team of three (but pulls extra hard). Drag the knot over your line!',
+  controls:{icon:'hand',touch:'Tap as fast as you can to pull!',keyboard:'Press SPACE as fast as you can to pull!',gamepad:'Press A as fast as you can to pull!'},
+  run:d=>tugOfWar('1v3',d),
+  art:['#5ec8d8',[],()=>bn('tug')]});

@@ -65,7 +65,7 @@
 <section class="screen" id="s-intro">
  <div class="center">
   <div class="rnd" id="roundlbl"></div>
-  <div class="panel introcard"><div id="iscene" style="width:100%;display:flex;justify-content:center"></div><h2 id="gtitle"></h2><p id="ghow"></p></div>
+  <div class="panel introcard"><div id="iscene" style="width:100%;display:flex;justify-content:center"></div><h2 id="gtitle"></h2><p id="ghow"></p><p class="ctlp" id="gctl"></p></div>
   <div class="count" id="count"></div>
  </div>
 </section>
@@ -222,10 +222,18 @@
 </div>
 
 <div id="modal"><div class="panel" id="mbox"></div></div>
+<!-- pause (solo turn-based games): app in the background, ESC or gamepad START -->
+<div id="pause" hidden><div class="panel pausebox"><h3><i data-ic="pause"></i> Paused</h3>
+ <button class="bigbtn b-blue" id="presume"><i data-ic="play"></i> Resume</button>
+ <button class="bigbtn b-org" id="prestart"><i data-ic="rotate-ccw"></i> Restart</button>
+ <button class="bigbtn b-pink" id="pquit"><i data-ic="arrow-left"></i> Quit to menu</button></div></div>
 <div id="toast"></div>
 
 <div id="pstrip" style="display:none"></div>
 <script src="js/core.js"></script>
+<script src="js/registry.js"></script>
+<script src="js/session.js"></script>
+<script src="js/input.js"></script>
 <script src="js/net.js"></script>
 <script src="js/games/tap.js"></script>
 <script src="js/games/quickdraw.js"></script>

@@ -154,7 +154,7 @@ async function tableGame(kind,done){
     if(st==='play'&&(pong||Math.hypot(ball.vx,ball.vy)>90)){trail.push([ball.x,ball.y,ball.z||0]);if(trail.length>16)trail.shift()}else if(trail.length)trail.shift();
     draw()};
   const stop=()=>{cancelAnimationFrame(S.raf);cv.onpointerdown=cv.onpointermove=cv.onpointerup=cv.onpointercancel=null};
-  S.cleanup=stop;
+  onCleanup(stop);
   show('s-tb');stripDuel(pl);hud();lay();newPoint(Math.random()<.5?0:1);tm=1.4;msg('Get ready!');
   S.raf=requestAnimationFrame(frame);
   await new Promise(r=>fin=r);stop();
@@ -164,5 +164,13 @@ async function tableGame(kind,done){
 
 const thPong=()=>TH(`<rect x="36" y="62" width="10" height="26" rx="5" fill="#d9a066" ${sk(4)}/><circle cx="40" cy="40" r="25" fill="#ef4b4b" ${sk(4)}/><circle cx="76" cy="70" r="9" fill="#fff" ${sk(2.5)}/>`);
 const thHockey=()=>TH(`<circle cx="40" cy="42" r="26" fill="#3a78f0" ${sk(4)}/><circle cx="40" cy="42" r="12" fill="#9bbcff" ${sk(2.5)}/><circle cx="76" cy="72" r="11" fill="#2b2b46" ${sk(2.5)}/>`);
-game({id:'pong',play:1,title:'Ping Pong',cat:'duel',diff:2,ctrl:['hand','Hold & drag to move your paddle, flick to hit.'],how:'2 players only! Hold and drag to move your paddle. The direction of your flick aims the ball and its speed sets the distance. First to 5 wins.',run:pingPong,art:['#ffb347',[],()=>bn('pong')]});
-game({id:'hockey',play:1,title:'Air Hockey',cat:'duel',diff:2,ctrl:['hand','Hold & drag to move your mallet, flick to shoot.'],how:'2 players only! Hold and drag your mallet and flick the puck into the other goal. A faster flick sends the puck further. First to 5 goals wins.',run:airHockey,art:['#8d7df2',[],()=>bn('hockey')]});
+registerGame({id:'pong',title:'Ping Pong',category:'duel',difficulty:2,players:{min:2,max:2},duration:120,
+  description:'2 players only! Hold and drag to move your paddle. The direction of your flick aims the ball and its speed sets the distance. First to 5 wins.',
+  controls:{icon:'hand',touch:'Hold & drag to move your paddle, flick to hit.'},
+  run:pingPong,
+  art:['#ffb347',[],()=>bn('pong')]});
+registerGame({id:'hockey',title:'Air Hockey',category:'duel',difficulty:2,players:{min:2,max:2},duration:120,
+  description:'2 players only! Hold and drag your mallet and flick the puck into the other goal. A faster flick sends the puck further. First to 5 goals wins.',
+  controls:{icon:'hand',touch:'Hold & drag to move your mallet, flick to shoot.'},
+  run:airHockey,
+  art:['#8d7df2',[],()=>bn('hockey')]});

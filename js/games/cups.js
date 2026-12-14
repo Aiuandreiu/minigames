@@ -5,7 +5,7 @@ async function cupShuffle(done){
   const stage=$('#cupstage'),picks=$('#cuppicks'),msg=t=>$('#cupmsg').textContent=t;
   const pts=Object.fromEntries(P.map(p=>[p.id,0])),tm=Object.fromEntries(P.map(p=>[p.id,0]));
   let over=false;const slotOf=[0,1,2];
-  S.cleanup=()=>{over=true;stage.onpointerdown=null;stage.classList.remove('pick')};
+  onCleanup(()=>{over=true;stage.onpointerdown=null;stage.classList.remove('pick')});
   stage.innerHTML='';stage.classList.remove('pick');picks.innerHTML='';
   const cups=[0,1,2].map(i=>{const el=document.createElement('div');el.className='cupw';el.innerHTML=`<i class="cball"></i>${cupSVG(CC[i])}`;stage.appendChild(el);return el});
   const pitch=()=>stage.clientWidth/3,slotX=k=>k*pitch()+pitch()*.14;
@@ -42,4 +42,8 @@ async function cupShuffle(done){
 }
 
 const thCup=()=>TH(`<path d="M30 22H66Q73 22 75 30L84 82H12L21 30Q23 22 30 22Z" fill="#ef4b4b" ${sk(4)}/><path d="M15 66H81" fill="none" stroke="#b02828" ${sk(2.5)}/><path d="M32 33L27 56" fill="none" stroke="#fff" opacity=".6" ${sk(4)}/><circle cx="48" cy="90" r="9" fill="#fff" ${sk(4)}/>`);
-game({id:'cups',play:1,title:'Cup Shuffle',cat:'ffa',diff:2,ctrl:['hand','Follow the ball, then tap the right cup.'],how:'Watch where the ball is hidden, then follow the cup as the cups shuffle. Tap the cup with the ball! Five rounds, and the shuffling gets faster every time.',run:cupShuffle,art:['#c995ff',[],()=>thCup()]});
+registerGame({id:'cups',title:'Cup Shuffle',category:'ffa',difficulty:2,players:{min:2,max:8},duration:60,modes:{online:true},
+  description:'Watch where the ball is hidden, then follow the cup as the cups shuffle. Tap the cup with the ball! Five rounds, and the shuffling gets faster every time.',
+  controls:{icon:'hand',touch:'Follow the ball, then tap the right cup.'},
+  run:cupShuffle,
+  art:['#c995ff',[],()=>thCup()]});

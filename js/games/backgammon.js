@@ -65,7 +65,7 @@ async function backgammon(done){
   let turn=Math.random()<.5?0:1,clickRes=null;
   board.onclick=e=>{const t=e.target.closest('[data-pt]');if(!t||!clickRes)return;const r=clickRes;clickRes=null;r(+t.dataset.pt)};
   offb.onclick=()=>{if(clickRes&&ui.dst.includes(99)){const r=clickRes;clickRes=null;r(99)}};
-  S.cleanup=()=>{board.onclick=null;btn.onclick=null;offb.onclick=null;clickRes=null};
+  onCleanup(()=>{board.onclick=null;btn.onclick=null;offb.onclick=null;clickRes=null});
   const choose=async opts=>{let sel=null;const froms=[...new Set(opts.map(o=>o[0]))];
     for(;;){ui.hl=sel===null?froms:[];ui.sel=sel;ui.dst=sel===null?[]:opts.filter(o=>o[0]===sel).map(o=>o[1]);render();
       const c=await new Promise(r=>{clickRes=r});
@@ -97,4 +97,8 @@ async function backgammon(done){
 }
 
 const thBg=()=>TH(`<path d="M10 86L28 20L46 86Z" fill="#a8643a" ${sk(4)}/><path d="M46 86L64 20L82 86Z" fill="#6b8f5e" ${sk(4)}/><circle cx="28" cy="72" r="11" fill="#ef4b4b" ${sk(4)}/><circle cx="64" cy="72" r="11" fill="#3a78f0" ${sk(4)}/><circle cx="64" cy="48" r="11" fill="#3a78f0" ${sk(4)}/>`);
-game({id:'bg',play:1,norace:1,title:'Backgammon',cat:'duel',diff:3,ctrl:['hand','Roll, then tap a checker and where to move it.'],how:'2 players only! Roll the dice and move your checkers around the board and home. Hit single checkers to send them to the bar. First to bear off all 15 checkers wins.',run:backgammon,art:['#9ad9a0',[],()=>bn('bg')]});
+registerGame({id:'bg',title:'Backgammon',category:'duel',difficulty:3,players:{min:2,max:2},duration:300,modes:{party:false,pausable:true},
+  description:'2 players only! Roll the dice and move your checkers around the board and home. Hit single checkers to send them to the bar. First to bear off all 15 checkers wins.',
+  controls:{icon:'hand',touch:'Tap Roll, then tap a checker and where to move it.'},
+  run:backgammon,
+  art:['#9ad9a0',[],()=>bn('bg')]});

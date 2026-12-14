@@ -5,21 +5,14 @@ const LOGO=['#3b9cf5','#ff5c93','#ffb02e','#3ecf6e','#a66bff'];
 const rainbow=t=>[...t].map((c,i)=>c===' '?' ':`<b style="color:${LOGO[i%LOGO.length]}">${c}</b>`).join('');
 $('#logo1').innerHTML=$('#logo2').innerHTML=rainbow('PARTY')+'<br>'+rainbow('WORLD!')+'<small>MINIGAME PARTY</small>';
 // ---- games
-const CAT={ffa:['Free-for-All','users'],'1v3':['1 vs 3','users'],'2v2':['2 vs 2','users-round'],duel:['Duel','swords']};
-// games that can be played online in a party room (the rest are Solo vs Bots only for now)
-const NET_GAMES=['tap','draw','pop','darts','c4','ttt','rps','chess','cups','stopw','simon','maths','odd','count','colour'];
-G.forEach(g=>g.net=NET_GAMES.includes(g.id));
-const PLAYABLE=G.filter(g=>g.play),RACEABLE0=PLAYABLE.filter(g=>!g.norace);
-const raceList=()=>online()?RACEABLE0.filter(g=>g.net):RACEABLE0;
+// games, categories, online support and party lists all come from the registry (js/registry.js)
+const raceList=()=>Games.party(online());
 const MODES=[
  {id:'board',t:'Board Party',s:'10–25 Turns · Roll & Play',c:'#e89a16',tint:'#fff0d0',soon:1,art:['linear-gradient(#ffe5a8,#ffd08a)',[['map',50,52,5.4],['dices',80,22,2.2],['flag',20,26,1.8]]]},
  {id:'team',t:'Team Trials',s:'Co-op & Versus Challenges',c:'#3b8de8',tint:'#e3f1fd',soon:1,art:['linear-gradient(#cfeaff,#a3d2f5)',[['users-round',50,52,5.4],['swords',82,24,2],['sparkles',18,26,1.8]]]},
  {id:'roulette',t:'Party Roulette',s:'Fast-Paced Mini-Game Gauntlet',c:'#2fa95a',tint:'#e1f6e8',art:['linear-gradient(#d4f6c4,#a4e5b0)',[['ferris-wheel',50,52,5.4],['timer',82,24,2.2],['star',18,26,1.8]]]},
  {id:'free',t:'Minigame Free Play',s:'Practice & Choose Any Game',c:'#d63f93',tint:'#fde4f1',art:['linear-gradient(#fbd3ea,#f2aad6)',[['gamepad-2',50,50,5.4],['trophy',82,24,2],['flag',18,24,1.8],['dices',20,78,1.8],['target',82,78,1.8]]]},
 ];
-addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;
-  if(S.key){if(!e.repeat){e.preventDefault();S.key(e)}}
-  else if(e.key==='Enter'&&e.target.tagName!=='BUTTON'){const a=$('.screen.active');if(a.id==='s-hub')$('#hubgo').click();else if(a.id==='s-free')$('#freego').click()}});
 // ---- modals
 const DIFFNOTE={easy:'Bots are slow, sloppy and forgetful. Good for little ones.',normal:'Bots play a fair, balanced game.',hard:'Bots react fast, aim true, remember everything and think ahead.'};
 if(store('vib')===false)S.vib=false;
@@ -83,38 +76,33 @@ $('#hubgo').onclick=()=>{if(guestBlock())return;const m=MODES.find(x=>x.id===S.s
 // ---- free play
 // [filter, icon, label, colour, short label for phones]
 const TABS=[['all','layout-grid','All','#f3e6c9','All'],['ffa','users','Free-for-All','#d9ecfc','Free'],['1v3','users','1 vs 3','#fdf0c4','1v3'],['2v2','users-round','2 vs 2','#d6f1de','2v2'],['duel','swords','Duel','#fbd9d9','Duel'],['fav','star','Favorites','#f3e6c9','Favs']];
-const PL={ffa:'Everyone plays',duel:'2 players','1v3':'1 vs 3 (4 players)','2v2':'2 vs 2 (4 players)'};
-const ITEMS=[];
-G.filter(g=>g.play).forEach(g=>{
-  if(g.grp){let it=ITEMS.find(x=>x.id===g.grp);if(!it){it={id:g.grp,title:g.gt,members:[],art:g.art,diff:g.diff,ctrl:g.ctrl,play:1};ITEMS.push(it)}it.members.push(g);it.diff=Math.max(it.diff,g.diff)}
-  else ITEMS.push({id:g.id,title:g.title,members:[g],art:g.art,diff:g.diff,ctrl:g.ctrl,how:g.how,play:1})});
-ITEMS.forEach(it=>{it.cats=[...new Set(it.members.map(m=>m.cat))];if(it.members.length>1)it.how='Pick a mode when you press Play: '+it.members.map(m=>m.mode).join(', ')+'.'});
+const ITEMS=Games.items();
 function openFree(){clearT();if(isHost()){N.inRun=false;toAll({t:'hub',free:1})}S.from='free';if(!ITEMS.find(x=>x.id===S.gsel))S.gsel=ITEMS[0].id;
   $('#fsub').textContent=isGuest()?'The host picks the game • '+S.players.length+' Players':'Choose any game to play! • '+S.players.length+' Players • '+diffName()+' bots';
   renderFree();renderDocks();show('s-free')}
 function renderFree(){
   $('#tabs').innerHTML=TABS.map(t=>`<button class="tab${S.filter===t[0]?' on':''}" data-f="${t[0]}" style="--tc:${t[3]}">${ic(t[1])}<span class="tl">${t[2]}</span><span class="ts">${t[4]}</span></button>`).join('');
-  const list=ITEMS.filter(it=>S.filter==='all'||(S.filter==='fav'?S.favs.includes(it.id):it.cats.includes(S.filter)));
-  const solo=it=>online()&&!it.members.some(m=>m.net);
+  const list=ITEMS.filter(it=>S.filter==='all'||(S.filter==='fav'?S.favs.includes(it.id):it.categories.includes(S.filter)));
+  const solo=it=>online()&&!it.online;
   // re-rendering the grid would jump back to the top: keep the scroll position
   const gy=$('#ggrid').scrollTop;
-  $('#ggrid').innerHTML=list.length?list.map(it=>`<div class="gcard${S.gsel===it.id?' sel':''}${solo(it)?' solo':''}" data-id="${it.id}">${solo(it)?'<span class="ribbon">SOLO ONLY</span>':''}${S.favs.includes(it.id)?`<span class="fav">${ic('star')}</span>`:''}${scene(...it.art)}<h4>${it.title}</h4><small>${ic(CAT[it.cats[0]][1])} ${it.members.length>1?it.members.length+' modes':CAT[it.cats[0]][0]}</small></div>`).join(''):'<p style="grid-column:1/-1;text-align:center;color:var(--sub);font-size:1.3rem">No games here yet.</p>';
+  $('#ggrid').innerHTML=list.length?list.map(it=>`<div class="gcard${S.gsel===it.id?' sel':''}${solo(it)?' solo':''}" data-id="${it.id}">${solo(it)?'<span class="ribbon">SOLO ONLY</span>':''}${S.favs.includes(it.id)?`<span class="fav">${ic('star')}</span>`:''}${scene(...it.art)}<h4>${it.title}</h4><small>${ic(CATEGORIES[it.categories[0]].icon)} ${it.members.length>1?it.members.length+' modes':CATEGORIES[it.categories[0]].label}</small></div>`).join(''):'<p style="grid-column:1/-1;text-align:center;color:var(--sub);font-size:1.3rem">No games here yet.</p>';
   $('#ggrid').scrollTop=gy;
   const g=ITEMS.find(x=>x.id===S.gsel)||ITEMS[0],fv=S.favs.includes(g.id);
-  $('#preview').innerHTML=`<h5>GAME PREVIEW</h5>${scene(...g.art)}<h4 style="margin:0;font-size:1.5rem">${g.title}</h4><div>Difficulty: <span class="stars">${[1,2,3].map(i=>ic('star',1.1).replace('class="ic"',i>g.diff?'class="ic off"':'class="ic"')).join('')}</span></div><div class="ctl">${ic(g.ctrl[0])}<span>${g.members.length>1?g.members.map(m=>m.mode).join(' · '):g.ctrl[1]}</span></div><p>${g.how}</p><button class="pill sm" id="favbtn">${ic('star').replace('class="ic"',fv?'class="ic f"':'class="ic"')} ${fv?'Favorited':'Add to favorites'}</button>`;
+  $('#preview').innerHTML=`<h5>GAME PREVIEW</h5>${scene(...g.art)}<h4 style="margin:0;font-size:1.5rem">${g.title}</h4><div>Difficulty: <span class="stars">${[1,2,3].map(i=>ic('star',1.1).replace('class="ic"',i>g.difficulty?'class="ic off"':'class="ic"')).join('')}</span></div><div class="ctl">${ic(g.controls.icon)}<span>${g.members.length>1?g.members.map(m=>m.group.mode).join(' · '):controlPrompt(g).text}</span></div><p>${g.description}</p><button class="pill sm" id="favbtn">${ic('star').replace('class="ic"',fv?'class="ic f"':'class="ic"')} ${fv?'Favorited':'Add to favorites'}</button>`;
   $('#favbtn').onclick=()=>{S.favs=fv?S.favs.filter(x=>x!==g.id):[...S.favs,g.id];store('favs',S.favs);renderFree()};
   $('#freego').classList.toggle('off',solo(g)||isGuest());
 }
 $('#tabs').onclick=e=>{const t=e.target.closest('.tab');if(t){S.filter=t.dataset.f;$('#ggrid').scrollTop=0;renderFree()}};
 $('#ggrid').onclick=e=>{const c=e.target.closest('.gcard');if(!c)return;if(isGuest())return toast('The host picks the game');const same=S.gsel===c.dataset.id;S.gsel=c.dataset.id;renderFree();if(same)$('#freego').click()};
-$('#freego').onclick=()=>{if(guestBlock())return;const it=ITEMS.find(x=>x.id===S.gsel)||ITEMS[0];if(online()&&!it.members.some(m=>m.net))return toast(it.title+' is Solo only for now');
-  const ms=online()?it.members.filter(m=>m.net):it.members;ms.length>1?openModes(it):go([ms[0]])};
+$('#freego').onclick=()=>{if(guestBlock())return;const it=ITEMS.find(x=>x.id===S.gsel)||ITEMS[0];if(online()&&!it.online)return toast(it.title+' is Solo only for now');
+  const ms=it.members.filter(m=>!Games.blocker(m,{online:online()}));if(!ms.length)return toast(Games.blocker(it.members[0],{online:online()}));ms.length>1?openModes(it):go([ms[0]])};
 // start games: in a room the host tells everyone
 const go=q=>isHost()?hostRun(q):startRun(q);
 function openModes(it){clearT();S.modeItem=it;$('#modetitle').textContent=it.title;
-  $('#modegrid').innerHTML=it.members.map((m,i)=>`<div class="mcd" data-i="${i}">${scene(...m.art)}<h4>${m.mode}</h4><small>${ic(CAT[m.cat][1])} ${PL[m.cat]}</small><p>${m.how}</p><button class="pill">${ic('gamepad-2')} Play</button></div>`).join('');
+  $('#modegrid').innerHTML=it.members.map((m,i)=>`<div class="mcd" data-i="${i}">${scene(...m.art)}<h4>${m.group.mode}</h4><small>${ic(CATEGORIES[m.category].icon)} ${CATEGORIES[m.category].players}</small><p>${m.description}</p><button class="pill">${ic('gamepad-2')} Play</button></div>`).join('');
   show('s-mode')}
-$('#modegrid').onclick=e=>{const c=e.target.closest('.mcd');if(!c)return;const m=S.modeItem.members[+c.dataset.i];if(online()&&!m.net)return toast('This mode is Solo only for now');go([m])};
+$('#modegrid').onclick=e=>{const c=e.target.closest('.mcd');if(!c)return;const m=S.modeItem.members[+c.dataset.i];{const why=Games.blocker(m,{online:online()});if(why)return toast(why)}go([m])};
 $('#fback').onclick=openHub;
 $('#gback').onclick=()=>{const id=$('.screen.active').id;
   if(online()){if(id==='s-hub'||id==='s-free'||isGuest())return openModal('room');clearT();setNetStatus('');return S.from==='free'?openFree():openHub()}
@@ -125,23 +113,30 @@ function startRun(q){S.queue=q;S.idx=0;S.players.forEach(p=>p.score=0);playRound
 async function playRound(){
   const g=S.queue[S.idx],race=S.queue.length>1;
   $('#roundlbl').textContent=race?`Round ${S.idx+1} of ${S.queue.length}`:'Get ready!';
-  $('#iscene').innerHTML=scene(...g.art);$('#gtitle').textContent=g.title;$('#ghow').textContent=g.how;$('#count').textContent='';
-  show('s-intro');
+  // one session per round: initialize ends any previous game and checks this one may run
+  const s=new GameSession(g,{onFinish:order=>netDone(g,order),onFail:()=>online()?netDone(g,S.players.map(p=>({p,txt:'—',k:0}))):(S.from==='free'?openFree():openHub())});
+  try{s.initialize()}catch(e){toast(e.message);return S.from==='free'?openFree():openHub()}
+  $('#iscene').innerHTML=scene(...g.art);$('#gtitle').textContent=g.title;$('#ghow').textContent=g.description;$('#count').textContent='';
+  introControls(g);show('s-intro');
   const ready=netBeforeRound(g);
   for(const n of [3,2,1]){$('#count').textContent=n;await sleep(900)}
   if(!await ready)return;
   $('#count').textContent='GO!';await sleep(400);
   // online duels are played in pairs: a player without a pair waits for the others
-  if(online()&&g.cat==='duel'&&!myPair()){show('s-intro');$('#count').textContent='';$('#ghow').textContent='You sit this duel out. Watch the scores!';return netDone(g,[])}
-  g.run(order=>netDone(g,order));
+  if(online()&&g.category==='duel'&&!myPair()){show('s-intro');$('#count').textContent='';$('#ghow').textContent='You sit this duel out. Watch the scores!';return netDone(g,[])}
+  s.start();
 }
+// how to play this game on the device in use (updates if the player switches to keyboard or a gamepad)
+function introControls(g){const c=controlPrompt(g);$('#gctl').innerHTML=`${ic(c.device==='keyboard'?'keyboard':c.device==='gamepad'?'gamepad-2':c.device==='mouse'?'mouse-pointer':'hand')} <span>${c.text}${c.ok?'':` <small>${c.note}</small>`}</span>`}
+Input.onDevice(()=>{if(SESSION&&$('#s-intro').classList.contains('active'))introControls(SESSION.game)});
 const badge=i=>i===0?ic('trophy'):i<3?ic('medal'):i+1;
 function results(g,order){
   S.key=null;const race=S.queue.length>1;
-  // equal results (online duels merged from several pairs) score the same points
-  order.forEach((o,i)=>{const j=o.k!=null&&online()?order.findIndex(x=>x.k===o.k):i;o.pts=o.k===-1?0:PTS[j]||3;o.p.score+=o.pts});
+  // shared result format (session.js): equal k = same place = same points; sat-out players score 0
+  const R=normalizeResults(g,order,SESSION&&SESSION.id);S.lastResults=R;if(SESSION&&SESSION.game===g)SESSION.results=R;  // online: the host's final order
+  R.entries.forEach(e=>{e.pts=e.place?PTS[e.place-1]||3:0;e.player.score+=e.pts});
   $('#restitle').textContent=g.title;$('#ressub').textContent=race?`Round ${S.idx+1} of ${S.queue.length}`:'Results';
-  $('#reslist').innerHTML=order.map((o,i)=>`<div class="rank${o.p.me?' me':''}" style="animation-delay:${i*.12}s"><span class="n">${badge(i)}</span><span class="nm">${av(o.p,2.3)} ${o.p.name}<small>${o.txt}</small></span>${race?`<span class="pt">+${o.pts}</span>`:''}</div>`).join('');
+  $('#reslist').innerHTML=R.entries.map((e,i)=>`<div class="rank${e.player.me?' me':''}" style="animation-delay:${i*.12}s"><span class="n">${e.place?badge(e.place-1):'–'}</span><span class="nm">${av(e.player,2.3)} ${e.player.name}<small>${e.label}</small></span>${race?`<span class="pt">+${e.pts}</span>`:''}</div>`).join('');
   $('#next').innerHTML=race?(S.idx===S.queue.length-1?'Final results':'Next'):'Play again';
   $('#menubtn').style.display=race?'none':'';
   const gw=isGuest();$('#next').style.display=gw?'none':'';if(gw)$('#menubtn').style.display='none';$('#reswait').hidden=!gw;
@@ -158,6 +153,10 @@ function final(){
   show('s-final')}
 $('#again').onclick=()=>go(shuffle(raceList()));
 $('#fmenu').onclick=openHub;
+// pause overlay (session.js): resume, restart this round from its intro, or leave
+$('#presume').onclick=()=>SESSION&&SESSION.resume();
+$('#prestart').onclick=()=>{showPause(false);playRound()};
+$('#pquit').onclick=()=>{clearT();S.from==='free'?openFree():openHub()};
 hydrate();
 
 // ---- installable app (PWA): offline files + install button

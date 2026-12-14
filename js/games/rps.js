@@ -17,7 +17,7 @@ async function rockPaperScissors(done){
   const ch=$('#rpsch'),pick=()=>new Promise(res=>{ch.querySelectorAll('button').forEach(b=>b.disabled=false);
     ch.onclick=e=>{const b=e.target.closest('[data-k]');if(!b||b.disabled)return;ch.onclick=null;S.key=null;ch.querySelectorAll('button').forEach(x=>x.disabled=true);res(+b.dataset.k)};
     S.key=e=>{const i={'1':0,'2':1,'3':2,r:0,p:1,s:2}[e.key.toLowerCase()];if(i!==undefined){ch.onclick=null;S.key=null;ch.querySelectorAll('button').forEach(x=>x.disabled=true);res(i)}}});
-  S.cleanup=()=>{ch.onclick=null};
+  onCleanup(()=>{ch.onclick=null});
   while(sc[0]<2&&sc[1]<2){
     hand(0,'rock');hand(1,'rock');$('#rpsmsg').textContent='Choose!';
     const mine=await pick();buzz();netSend('mv',mine);
@@ -37,4 +37,8 @@ async function rockPaperScissors(done){
 }
 
 const thRps=()=>TH(`<circle cx="30" cy="68" r="16" fill="#a8b2c4" ${sk(4)}/><rect x="52" y="36" width="34" height="44" rx="6" fill="#fff" ${sk(4)}/><path d="M18 14L42 46M42 14L18 46" fill="none" ${sk(4)}/><circle cx="18" cy="14" r="5" fill="#ef4b4b" ${sk(2.5)}/><circle cx="42" cy="14" r="5" fill="#ef4b4b" ${sk(2.5)}/>`);
-game({id:'rps',play:1,title:'Rock Paper Scissors',cat:'duel',diff:1,ctrl:['hand','Tap rock, paper or scissors.'],how:'2 players only! Rock beats scissors, scissors beats paper, paper beats rock. First to 2 wins.',run:rockPaperScissors,art:['#8ec5ff',[],()=>bn('rps')]});
+registerGame({id:'rps',title:'Rock Paper Scissors',category:'duel',difficulty:1,players:{min:2,max:2},duration:30,modes:{online:true},
+  description:'2 players only! Rock beats scissors, scissors beats paper, paper beats rock. First to 2 wins.',
+  controls:{icon:'hand',touch:'Tap rock, paper or scissors.',keyboard:'Press 1, 2 or 3 (or R, P, S).',gamepad:'Press A for rock, B for paper, X for scissors.',gamepadKeys:{a:'1',b:'2',x:'3'}},
+  run:rockPaperScissors,
+  art:['#8ec5ff',[],()=>bn('rps')]});

@@ -161,11 +161,15 @@ function catMice(done){
     flash=flash.filter(f=>f[2]<.5);arrows()};
   const frame=now=>{S.raf=requestAnimationFrame(frame);lay();const dt=Math.min(.05,(now-(last||now))/1000);last=now;camTo(dt,!camInit);camInit=true;acc+=dt*(S.simx||1);while(acc>=1/120){step(1/120);acc-=1/120}draw()};
 
-  S.cleanup=()=>{cancelAnimationFrame(S.raf);cv.onpointerdown=cv.onpointermove=cv.onpointerup=cv.onpointercancel=null;gone=true};
+  onCleanup(()=>{cancelAnimationFrame(S.raf);cv.onpointerdown=cv.onpointermove=cv.onpointerup=cv.onpointercancel=null;gone=true});
   show('s-cat');roles();info();msg('Run!');
   function go(){lay();S.raf=requestAnimationFrame(frame)}
   let gone=false;whenLoaded(WALK.img).then(()=>{if(!gone)go()});
 }
 
 const thCat=()=>TH(`<path d="M20 46L24 16L46 30Z" fill="#ff9a3d" ${sk(4)}/><path d="M80 46L76 16L54 30Z" fill="#ff9a3d" ${sk(4)}/><circle cx="50" cy="54" r="30" fill="#ff9a3d" ${sk(4)}/><circle cx="40" cy="52" r="4" fill="${OL}"/><circle cx="60" cy="52" r="4" fill="${OL}"/><circle cx="82" cy="82" r="10" fill="#cfd6e6" ${sk(2.5)}/>`);
-game({id:'cat',play:1,title:'Cat & Mice',cat:'1v3',diff:2,ctrl:['hand','Press & hold to run toward your finger.'],how:'One cat hunts all the other players. The cat must catch EVERY mouse within 15 seconds — if the timer runs out the mice escape! More players means a bigger map.',run:catMice,art:['#a8d86a',[],()=>bn('cat')]});
+registerGame({id:'cat',title:'Cat & Mice',category:'1v3',difficulty:2,players:{min:2,max:8},duration:25,
+  description:'One cat hunts all the other players. The cat must catch EVERY mouse within 15 seconds — if the timer runs out the mice escape! More players means a bigger map.',
+  controls:{icon:'hand',touch:'Press & hold to run toward your finger.'},
+  run:catMice,
+  art:['#a8d86a',[],()=>bn('cat')]});

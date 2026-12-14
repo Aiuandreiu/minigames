@@ -66,12 +66,12 @@ async function battleship(done){
       for(const[r,c]of[[s.r,s.c],[Math.min(s.r,10-s.len),Math.min(s.c,10-s.len)],[Math.min(s.r,10-s.len),s.c],[s.r,Math.min(s.c,10-s.len)]])
         if(fits(s,r,c,v)){s.r=r;s.c=c;s.v=v;regrid(M);paint();drag=null;return}
       toast('No room to rotate there')}drag=null};
-  S.cleanup=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);ms.onpointerdown=null;$('#bEc').onclick=null};
+  onCleanup(()=>{ms.onpointerdown=null;$('#bEc').onclick=null});
   ms.classList.add('place');
   ms.onpointerdown=e=>{const el=e.target.closest('.sh');if(!el)return;e.preventDefault();const s=M.ships[+el.dataset.i],[r,c]=cellAt(e);drag={s,dr:r-s.r,dc:c-s.c,x:e.clientX,y:e.clientY,moved:false}};
-  addEventListener('pointermove',mv);addEventListener('pointerup',up);
+  listen(window,'pointermove',mv);listen(window,'pointerup',up);
   await new Promise(res=>{$('#bsh').onclick=()=>{M=fleetNew();paint()};$('#bgo').onclick=res;S.key=e=>{if(e.key==='Enter'||e.key===' ')res()}});
-  removeEventListener('pointermove',mv);removeEventListener('pointerup',up);ms.classList.remove('place');ms.onpointerdown=null;
+  ms.classList.remove('place');ms.onpointerdown=null;
   S.key=null;$('.bstage').classList.remove('placing');$('#bact').innerHTML='';$('#bE').classList.remove('dim');$('#bhint').textContent='Fire at the big board · your own fleet is on the small one';
   const nm=(r,c)=>'ABCDEFGHIJ'[r]+(c+1);
   let turn=Math.random()<.5?0:1;
@@ -91,4 +91,8 @@ async function battleship(done){
 }
 
 const thShip=()=>TH(`<path d="M12 56H88L76 76H24Z" fill="#5a6e8a" ${sk(4)}/><rect x="36" y="38" width="28" height="18" rx="4" fill="#fff" ${sk(2.5)}/><rect x="46" y="24" width="8" height="14" rx="2" fill="#ef4b4b" ${sk(2.5)}/><path d="M10 86q10-8 20 0t20 0t20 0t20 0" fill="none" ${sk(2.5)}/>`);
-game({id:'ship',play:1,title:'Naval Battle',cat:'duel',diff:3,ctrl:['crosshair','Tap a square on the enemy board to fire.'],how:'2 players only! Take turns firing — a hit lets you shoot again. Sink every enemy ship to win.',run:battleship,art:['#3fb6e6',[],()=>bn('ship')]});
+registerGame({id:'ship',title:'Naval Battle',category:'duel',difficulty:3,players:{min:2,max:2},duration:300,modes:{pausable:true},
+  description:'2 players only! Take turns firing — a hit lets you shoot again. Sink every enemy ship to win.',
+  controls:{icon:'crosshair',touch:'Drag your ships into place, then tap a square on the enemy board to fire.'},
+  run:battleship,
+  art:['#3fb6e6',[],()=>bn('ship')]});

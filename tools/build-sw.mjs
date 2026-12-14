@@ -5,7 +5,7 @@ import {createHash} from 'node:crypto';
 import {join,relative} from 'node:path';
 import {fileURLToPath} from 'node:url';
 const root=fileURLToPath(new URL('..',import.meta.url));
-const skip=new Set(['sw.js','tools','UI-RULES.md','.git','.github','.claude','README.md','TODO.md','ROADMAP.md']);
+const skip=new Set(['sw.js','tools','UI-RULES.md','.git','.github','.claude','README.md','TODO.md','ROADMAP.md','ARCHITECTURE.md']);
 const files=[];
 (function walk(d){for(const n of readdirSync(d)){if(skip.has(n)||n.startsWith('.'))continue;const p=join(d,n);statSync(p).isDirectory()?walk(p):files.push(relative(root,p).replace(/\\/g,'/'))}})(root);
 files.sort();

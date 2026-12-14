@@ -23,7 +23,7 @@ async function simonSays(done){
       for(const i of seq){flash(i,sp*.62);await sleep(sp)}
       box.classList.remove('watch');msg('Your turn!');
       // you have 4 seconds for each press
-      const ok=await new Promise(res=>{let k=0,to;const stop=v=>{input=null;clearTimeout(to);res(v)},arm=()=>{clearTimeout(to);to=later(()=>stop(false),4000)};
+      const ok=await new Promise(res=>{let k=0,to;const stop=v=>{input=null;cancelLater(to);res(v)},arm=()=>{cancelLater(to);to=later(()=>stop(false),4000)};
         input=i=>{if(i!==seq[k])return stop(false);if(++k===seq.length)stop(true);else arm()};arm()});
       if(ok){best[me.id]=L;msg('Nice!')}else{alive.delete(me);box.classList.add('bad');later(()=>box.classList.remove('bad'),500);msg(`Wrong pad! Your streak: ${best[me.id]}`)}
     }else{msg(`The others keep going… (${L})`)}
@@ -40,4 +40,8 @@ async function simonSays(done){
 }
 
 const thSimon=()=>TH(`<rect x="14" y="14" width="72" height="72" rx="16" fill="#2b2d42" ${sk(4)}/>${SIMON.map((c,i)=>`<rect x="${i%2?52:22}" y="${i<2?22:52}" width="26" height="26" rx="7" fill="${i===2?c[1]:c[0]}" ${sk(2.5)}/>`).join('')}`);
-game({id:'simon',play:1,title:'Simon Sequence',cat:'ffa',diff:2,ctrl:['hand','Watch the pads light up, then tap them in the same order (or press 1–4).'],how:'Watch the pads light up, then repeat the pattern. It gets one step longer every round. One wrong pad and you are out. The longest streak wins!',run:simonSays,art:['#9b8cff',[],thSimon]});
+registerGame({id:'simon',title:'Simon Sequence',category:'ffa',difficulty:2,players:{min:2,max:8},duration:60,modes:{online:true},
+  description:'Watch the pads light up, then repeat the pattern. It gets one step longer every round. One wrong pad and you are out. The longest streak wins!',
+  controls:{icon:'hand',touch:'Watch the pads light up, then tap them in the same order.',keyboard:'Watch the pads light up, then press 1–4 in the same order.',gamepad:'Watch the pads light up, then press A, B, X, Y (pads 1–4) in the same order.',gamepadKeys:{a:'1',b:'2',x:'3',y:'4'}},
+  run:simonSays,
+  art:['#9b8cff',[],thSimon]});

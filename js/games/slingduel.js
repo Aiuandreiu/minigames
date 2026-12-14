@@ -80,7 +80,7 @@ async function slingDuel(done){
       const sp=Math.min(MAXP*KP,FR*D),pull=sp/KP,a=[-Math.cos(ang)*pull,-Math.sin(ang)*pull];aim[1]=a;
       await tw(u,CR[1][0]+a[0],CR[1][1]+a[1],(350+Math.random()*250)*AI.hand);if(over)return;await sleep(120);
       shoot(1,u,a)}};
-  S.cleanup=()=>{over=true;cv.onpointerdown=cv.onpointermove=cv.onpointerup=cv.onpointercancel=null;endRes=null};
+  onCleanup(()=>{over=true;cv.onpointerdown=cv.onpointermove=cv.onpointerup=cv.onpointercancel=null;endRes=null});
   show('s-sling2');stripDuel(pl);rows();msg('Drag a puck into your sling, pull back and let go!');lay();S.raf=requestAnimationFrame(frame);
   botLoop();
   const win=await new Promise(r=>{endRes=r});if(over)return;
@@ -88,4 +88,8 @@ async function slingDuel(done){
   duelResult(done,me,opp,win,'Cleared their side first!','Opponent cleared their side first','Draw');
 }
 
-game({id:'sling2',play:1,title:'Sling Puck',cat:'duel',diff:2,ctrl:['hand','Drag a puck into your sling, pull back and let go.'],how:'2 players, real time! Grab a puck, drop it into your sling, then pull back and let go to fire it through the little gap. Clear every puck off your half — yours and your opponent’s — before they clear theirs!',run:slingDuel,art:['#ff9a3c',[],()=>bn('sling')]});
+registerGame({id:'sling2',title:'Sling Puck',category:'duel',difficulty:2,players:{min:2,max:2},duration:90,
+  description:'2 players, real time! Grab a puck, drop it into your sling, then pull back and let go to fire it through the little gap. Clear every puck off your half — yours and your opponent’s — before they clear theirs!',
+  controls:{icon:'hand',touch:'Drag a puck into your sling, pull back and let go.'},
+  run:slingDuel,
+  art:['#ff9a3c',[],()=>bn('sling')]});

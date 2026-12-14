@@ -72,7 +72,7 @@ async function chess(done){
       if(mv){board.onclick=null;$('#chres').onclick=null;res(mv)}
       else if(st.b[i]&&chW(st.b[i])===myW){sel=i;cur=ms.filter(m=>m.f===i);paint()}else{sel=-1;cur=[];paint()}};
     $('#chres').onclick=()=>{board.onclick=null;$('#chres').onclick=null;res('resign')}});
-  S.cleanup=()=>{board.onclick=null;$('#chres').onclick=null};
+  onCleanup(()=>{board.onclick=null;$('#chres').onclick=null});
   while(!end){
     sel=-1;cur=[];paint();side(st.t?mi(st.t):0);
     const ms=chLegal(st),check=chInCheck(st.b,st.t==='w');
@@ -91,4 +91,8 @@ async function chess(done){
 }
 
 const thChess=()=>TH(`<circle cx="50" cy="30" r="13" fill="#fff4d6" ${sk(4)}/><path d="M41 74C41 60 43 52 50 44C57 52 59 60 59 74Z" fill="#fff4d6" ${sk(4)}/><rect x="30" y="74" width="40" height="13" rx="6" fill="#fff4d6" ${sk(4)}/>`);
-game({id:'chess',play:1,title:'Chess',cat:'duel',diff:3,ctrl:['hand','Tap a piece, then tap where to move it.'],how:'2 players only! Full chess rules: checkmate the other king. White moves first (you are White against a bot). After 40 moves the player with more material wins.',run:chess,art:['#d8a15f',[],()=>bn('chess')]});
+registerGame({id:'chess',title:'Chess',category:'duel',difficulty:3,players:{min:2,max:2},duration:600,modes:{online:true,pausable:true},
+  description:'2 players only! Full chess rules: checkmate the other king. White moves first (you are White against a bot). After 40 moves the player with more material wins.',
+  controls:{icon:'hand',touch:'Tap a piece, then tap where to move it.'},
+  run:chess,
+  art:['#d8a15f',[],()=>bn('chess')]});

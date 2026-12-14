@@ -153,7 +153,7 @@ function makePairs(){const H=shuffle(S.players.filter(p=>!p.bot)),B=shuffle(S.pl
   if(!pairs.length&&B.length>=2)pairs.push([B.shift().id,B.shift().id]);
   return pairs}
 function ownersFor(g,pairs){const own={};S.players.forEach(p=>own[p.id]=p.bot?'host':p.id);
-  if(g.cat==='duel'&&pairs)pairs.forEach(pr=>{const h=pr.find(id=>!pById(id).bot);if(h)pr.forEach(id=>{if(pById(id).bot)own[id]=h})});
+  if(g.category==='duel'&&pairs)pairs.forEach(pr=>{const h=pr.find(id=>!pById(id).bot);if(h)pr.forEach(id=>{if(pById(id).bot)own[id]=h})});
   return own}
 function hostRun(queue){N.inRun=true;S.players.forEach(p=>p.score=0);N.ids=queue.map(g=>g.id);N.from=S.from;
   toAll({t:'run',ids:N.ids,from:S.from,ri:N.ri+1});startRun(queue)}
@@ -161,7 +161,7 @@ function guestRun(m){clearT();setNetStatus('');S.from=m.from||'hub';N.ri=m.ri-1;
 // called by playRound before each game: the host decides seed + pairs and sends them; guests wait for them
 async function netBeforeRound(g){if(!online())return true;
   N.ri++;N.ansN=0;netRoundReset();N.res=null;N.reports=null;
-  if(isHost()){const pairs=g.cat==='duel'?makePairs():null;N.round={seed:Math.random()*2**31|0,pairs,own:ownersFor(g,pairs)};toAll({t:'g',k:'round',d:N.round,from:'host',ri:N.ri})}
+  if(isHost()){const pairs=g.category==='duel'?makePairs():null;N.round={seed:Math.random()*2**31|0,pairs,own:ownersFor(g,pairs)};toAll({t:'g',k:'round',d:N.round,from:'host',ri:N.ri})}
   else N.round=await netNext('round',pById('host')||{id:'host'});
   if(!N.round)return false;
   N.rng=mulberry(N.round.seed);N.pairs=N.round.pairs;N.own=N.round.own;return true}
@@ -173,7 +173,7 @@ const myPair=()=>N.pairs&&N.pairs.find(pr=>pr.includes(S.myId)||pr.some(id=>N.ow
 // duels are played in separate pairs, so every device reports its own pair and the host merges them.
 function netDone(g,order){
   if(!online())return results(g,order);
-  if(g.cat==='duel'){
+  if(g.category==='duel'){
     const mine=order.filter(o=>owned(o.p)&&o.txt!=='Sat out').map(o=>({id:o.p.id,txt:o.txt,k:o.k??0}));
     setNetStatus('Waiting for the other duels to finish…');
     if(isHost())hostReport('host',{entries:mine});else send(N.host,{t:'rep',entries:mine,ri:N.ri});

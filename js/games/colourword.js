@@ -24,4 +24,8 @@ async function colourWord(done){
 }
 
 const thColour=()=>TH(`<rect x="10" y="24" width="80" height="52" rx="12" fill="#2b2d42" ${sk(4)}/><text x="50" y="60" text-anchor="middle" font-size="28" font-weight="900" font-family="Arial Rounded MT Bold,Arial,sans-serif" fill="#3a8dff">RED</text>`);
-game({id:'colour',play:1,title:'Colour Word',cat:'ffa',diff:2,ctrl:['hand','Tap the colour of the ink (or press 1–4).'],how:'A colour name appears, printed in a different colour. Tap the colour of the INK, not what the word says! Ten words: the fastest right answer scores the most.',run:colourWord,art:['#ff8fc8',[],thColour]});
+registerGame({id:'colour',title:'Colour Word',category:'ffa',difficulty:2,players:{min:2,max:8},duration:40,modes:{online:true},
+  description:'A colour name appears, printed in a different colour. Tap the colour of the INK, not what the word says! Ten words: the fastest right answer scores the most.',
+  controls:{icon:'hand',touch:'Tap the colour of the ink.',keyboard:'Press 1–4 to pick the colour of the ink.',gamepad:'Press A, B, X or Y for answers 1–4.',gamepadKeys:{a:'1',b:'2',x:'3',y:'4'}},
+  run:colourWord,
+  art:['#ff8fc8',[],thColour]});

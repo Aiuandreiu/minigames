@@ -19,8 +19,9 @@ const mix=(h,t,f)=>{const n=parseInt(h.slice(1),16),a=[n>>16&255,n>>8&255,n&255]
 const BOTN=['Mia','Leo','Sam','Zed','Kiko','Nova','Pip','Juno','Rex','Lulu','Otto','Bea','Milo','Ziggy','Tara','Finn','Coco','Max','Ruby','Ivy','Remy','Sunny','Bo','Dax'];
 const store=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage[k]);localStorage[k]=JSON.stringify(v)}catch(e){}};
 
+Object.assign(ICONS,{keyboard:'<path d="M10 8h.01"/><path d="M12 12h.01"/><path d="M14 8h.01"/><path d="M16 12h.01"/><path d="M18 8h.01"/><path d="M6 8h.01"/><path d="M7 16h10"/><path d="M8 12h.01"/><rect width="20" height="16" x="2" y="4" rx="2"/>','mouse-pointer':'<path d="M12.586 12.586 19 19"/><path d="M3.688 3.037a.497.497 0 0 0-.651.651l6.5 15.999a.501.501 0 0 0 .947-.062l1.569-6.083a2 2 0 0 1 1.448-1.479l6.124-1.579a.5.5 0 0 0 .063-.947z"/>',pause:'<rect x="14" y="4" width="4" height="16" rx="1"/><rect x="6" y="4" width="4" height="16" rx="1"/>','rotate-ccw':'<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>'});
 // ---- state
-let S={pose:0,col:0,mode:'solo',players:[],code:'',queue:[],idx:0,timers:[],nbots:3,sel:'roulette',gsel:null,filter:'all',from:'hub',vib:true,key:null,
+let S={pose:0,col:0,mode:'solo',players:[],code:'',queue:[],idx:0,nbots:3,sel:'roulette',gsel:null,filter:'all',from:'hub',vib:true,key:null,
   favs:store('favs')||[],diff:['easy','normal','hard'].includes(store('botDiff'))?store('botDiff'):'normal'};
 
 // ---- bot difficulty: lvl(easy,normal,hard) picks the value for the current setting
@@ -28,9 +29,6 @@ const DIFFS=[['easy','Easy'],['normal','Normal'],['hard','Hard']];
 const lvl=(e,n,h)=>S.diff==='easy'?e:S.diff==='hard'?h:n;
 const diffName=()=>DIFFS.find(d=>d[0]===S.diff)[1];
 
-// ---- games register themselves from js/games/*.js; the order of the script tags is the menu order
-const G=[];
-const game=def=>G.push(def);
 
 // ---- sprite sheets: tint a sheet to a player colour (cached per image + colour)
 const TINT=new Map();
@@ -64,9 +62,7 @@ function renderStrip(){const race=S.queue&&S.queue.length>1,many=S.players.lengt
 function show(id){$$('.screen').forEach(e=>e.classList.toggle('active',e.id===id));
   {const sc=$('#'+id),ps=$('#pstrip');if(sc.classList.contains('fs')&&id!=='s-mode'){const pl=sc.querySelector(':scope>.plank');pl?pl.after(ps):sc.prepend(ps);renderStrip();ps.style.display=''}else ps.style.display='none'}
   $('#gback').style.display=(id==='s-home'||id==='s-free')?'none':'flex'}
-function later(fn,ms){const t=setTimeout(fn,ms);S.timers.push(t);return t}
-function clearT(){S.timers.forEach(clearTimeout);S.timers=[];cancelAnimationFrame(S.raf);S.key=null;if(S.cleanup){S.cleanup();S.cleanup=null}}
-const sleep=ms=>new Promise(r=>later(r,ms));
+// later(), sleep(), clearT(), onCleanup() and listen() live in session.js (the game lifecycle)
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),1800)}
 const buzz=()=>S.vib&&navigator.vibrate&&navigator.vibrate(8);
 const shuffle=a=>[...a].sort(()=>Math.random()-.5);
@@ -76,7 +72,7 @@ const ord=n=>n+(['st','nd','rd'][n-1]||'th');
 
 // ---- results
 const wn=p=>p.name+(p.me?' win':' wins');
-const satOut=(...inGame)=>S.players.filter(q=>!inGame.includes(q)).map(q=>({p:q,txt:'Sat out'}));
+const satOut=(...inGame)=>S.players.filter(q=>!inGame.includes(q)).map(q=>({p:q,txt:'Sat out',k:-1}));
 // k ranks results when several duels are merged online: win 2, draw 1, loss 0
 const duelResult=(done,me,opp,win,tw,tl,td)=>done(win<0?[{p:me,txt:td,k:1},{p:opp,txt:td,k:1},...satOut(me,opp)]:[{p:win?opp:me,txt:tw,k:2},{p:win?me:opp,txt:tl,k:0},...satOut(me,opp)]);
 const teamDone=(done,W,L,sat,tw,tl)=>done([...W.map(q=>({p:q,txt:tw})),...L.map(q=>({p:q,txt:tl})),...sat.map(q=>({p:q,txt:'Sat out'}))]);

@@ -45,7 +45,7 @@ async function slingPuck(done){
     if(S.diff==='hard'){const dist=u=>Math.hypot(u.x-TX,u.y-TY),riv=pk.filter(u=>u.on&&u.p!==p&&val(u)>=5).sort((a,b)=>dist(a)-dist(b))[0],mine=pk.filter(u=>u.on&&u.p===p).sort((a,b)=>dist(a)-dist(b))[0];
       if(riv&&(!mine||dist(riv)<dist(mine))){gx=riv.x;gy=riv.y;extra=90}}
     const d=(Math.hypot(gx-LX,gy-LY)+extra)*(1+gauss()*sg),a=Math.atan2(gy-LY,gx-LX)+gauss()*sg*.5,sp=Math.min(MAXP*KP,FR*d);return[Math.cos(a)*sp,Math.sin(a)*sp]};
-  S.cleanup=()=>{over=true;cv.onpointerdown=cv.onpointermove=cv.onpointerup=cv.onpointercancel=null;restRes=null};
+  onCleanup(()=>{over=true;cv.onpointerdown=cv.onpointermove=cv.onpointerup=cv.onpointercancel=null;restRes=null});
   show('s-sling');rows();msg('Get ready');lay();S.raf=requestAnimationFrame(frame);
   const order=[];for(let n=0;n<PER;n++)P.forEach(p=>order.push([p,n]));
   for(const[p,n]of order){if(over)return;cur=p;st='aim';rows();
@@ -59,4 +59,8 @@ async function slingPuck(done){
 }
 
 const thSling=()=>TH(`<circle cx="60" cy="38" r="28" fill="#9bbcff" ${sk(4)}/><circle cx="60" cy="38" r="17" fill="#fff" ${sk(2.5)}/><circle cx="60" cy="38" r="7" fill="#ef4b4b" ${sk(2.5)}/><circle cx="36" cy="76" r="14" fill="#3a78f0" ${sk(4)}/><circle cx="36" cy="76" r="6" fill="#9bbcff" ${sk(2.5)}/><path d="M44 62L50 54" fill="none" ${sk(2.5)}/>`);
-game({id:'sling',play:1,title:'Bullseye Slide',cat:'ffa',diff:2,ctrl:['hand','Pull back anywhere and release to sling your puck.'],how:'Pull back anywhere on the ice and let go to sling your puck at the target. Closest to the bullseye scores most — and pucks can knock each other away!',run:slingPuck,art:['#8ec5ff',[],()=>thSling()]});
+registerGame({id:'sling',title:'Bullseye Slide',category:'ffa',difficulty:2,players:{min:2,max:8},duration:60,
+  description:'Pull back anywhere on the ice and let go to sling your puck at the target. Closest to the bullseye scores most — and pucks can knock each other away!',
+  controls:{icon:'hand',touch:'Pull back anywhere and let go to slide your puck.'},
+  run:slingPuck,
+  art:['#8ec5ff',[],()=>thSling()]});

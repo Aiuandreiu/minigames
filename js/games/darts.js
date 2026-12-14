@@ -28,7 +28,7 @@ function aimHuman(){
     const lock=()=>{const n=performance.now();if(n-last<220)return;last=n;buzz();
       if(!phase){x=cur;phase=1;t0=n-per[1]*.25;$('#dhint').textContent='Now lock the up/down position'}
       else{cancelAnimationFrame(S.raf);S.key=null;$('#s-darts').onpointerdown=null;d.style.display='none';$('#dhint').textContent='';res({x,y:cur})}};
-    S.key=lock;$('#s-darts').onpointerdown=lock;S.cleanup=()=>{$('#s-darts').onpointerdown=null;d.style.display='none'};S.raf=requestAnimationFrame(upd);
+    S.key=lock;$('#s-darts').onpointerdown=lock;onCleanup(()=>{$('#s-darts').onpointerdown=null;d.style.display='none'});S.raf=requestAnimationFrame(upd);
   });
 }
 // bot aim: a normal spread around the bull; difficulty sets how tight the spread is
@@ -55,4 +55,8 @@ async function darts(done){
 }
 
 const thDarts=()=>TH(`<circle cx="46" cy="54" r="34" fill="#fff4d6" ${sk(4)}/><circle cx="46" cy="54" r="21" fill="#ef4b4b" ${sk(2.5)}/><circle cx="46" cy="54" r="8" fill="#3ebd6a" ${sk(2.5)}/><path d="M48 52L80 20" fill="none" ${sk(4)}/><path d="M74 10L90 10L90 26Z" fill="#ffd23f" ${sk(2.5)}/>`);
-game({id:'darts',play:1,title:'Party Darts',cat:'ffa',diff:2,ctrl:['crosshair','A dot sweeps left–right, then up–down. Click to lock each.'],how:'Lock the moving dot sideways, then up/down to aim. Three darts each — highest score wins!',run:darts,art:['#2f7fbf',[],()=>bn('darts')]});
+registerGame({id:'darts',title:'Party Darts',category:'ffa',difficulty:2,players:{min:2,max:8},duration:45,modes:{online:true},
+  description:'Lock the moving dot sideways, then up/down to aim. Three darts each — highest score wins!',
+  controls:{icon:'crosshair',touch:'Tap to lock the sweeping dot: first sideways, then up and down.',keyboard:'Press SPACE to lock the sweeping dot: first sideways, then up and down.',gamepad:'Press A to lock the sweeping dot: first sideways, then up and down.'},
+  run:darts,
+  art:['#2f7fbf',[],()=>bn('darts')]});

@@ -35,4 +35,8 @@ async function quickMaths(done){
 }
 
 const thMaths=()=>TH(`<rect x="12" y="20" width="76" height="60" rx="12" fill="#fff" ${sk(4)}/><path d="M26 50h18M35 41v18" fill="none" ${sk(5)}/><path d="M57 42l14 14M71 42l-14 14" fill="none" ${sk(5)}/>`);
-game({id:'maths',play:1,title:'Quick Maths',cat:'ffa',diff:2,ctrl:['hand','Tap the right answer (or press 1–4).'],how:'Eight quick sums that get harder as you go. Tap the right answer. The fastest right answer scores the most, and a wrong answer scores nothing for that sum!',run:quickMaths,art:['#5ec8d8',[],thMaths]});
+registerGame({id:'maths',title:'Quick Maths',category:'ffa',difficulty:2,players:{min:2,max:8},duration:50,modes:{online:true},
+  description:'Eight quick sums that get harder as you go. Tap the right answer. The fastest right answer scores the most, and a wrong answer scores nothing for that sum!',
+  controls:{icon:'hand',touch:'Tap the right answer.',keyboard:'Press 1–4 to pick the right answer.',gamepad:'Press A, B, X or Y for answers 1–4.',gamepadKeys:{a:'1',b:'2',x:'3',y:'4'}},
+  run:quickMaths,
+  art:['#5ec8d8',[],thMaths]});
