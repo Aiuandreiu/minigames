@@ -508,3 +508,6 @@ html *{scrollbar-width:none}html ::-webkit-scrollbar{display:none}
 @media(max-aspect-ratio:1/1){.hubtop{flex-wrap:nowrap;align-items:flex-start}.hub-logo{flex:none}.hubright{flex:1;min-width:0}}
 @media(max-aspect-ratio:1/1){.room{justify-content:flex-start;display:block;text-align:center}.room .ic{vertical-align:-.15em;margin-right:.3rem}}
 @media(max-aspect-ratio:1/1){.room{white-space:normal;font-size:.75rem;line-height:1.25;padding:.35rem .6rem}}
+
+/* free play in portrait: 2 games per row on phones, 3 or 4 when the window is wider */
+@media(max-aspect-ratio:1/1){@container (min-width:34rem){.ggrid{--cols:3}}@container (min-width:46rem){.ggrid{--cols:4}}}

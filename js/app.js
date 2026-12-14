@@ -96,13 +96,16 @@ function renderFree(){
   $('#tabs').innerHTML=TABS.map(t=>`<button class="tab${S.filter===t[0]?' on':''}" data-f="${t[0]}" style="--tc:${t[3]}">${ic(t[1])}<span class="tl">${t[2]}</span><span class="ts">${t[4]}</span></button>`).join('');
   const list=ITEMS.filter(it=>S.filter==='all'||(S.filter==='fav'?S.favs.includes(it.id):it.cats.includes(S.filter)));
   const solo=it=>online()&&!it.members.some(m=>m.net);
+  // re-rendering the grid would jump back to the top: keep the scroll position
+  const gy=$('#ggrid').scrollTop;
   $('#ggrid').innerHTML=list.length?list.map(it=>`<div class="gcard${S.gsel===it.id?' sel':''}${solo(it)?' solo':''}" data-id="${it.id}">${solo(it)?'<span class="ribbon">SOLO ONLY</span>':''}${S.favs.includes(it.id)?`<span class="fav">${ic('star')}</span>`:''}${scene(...it.art)}<h4>${it.title}</h4><small>${ic(CAT[it.cats[0]][1])} ${it.members.length>1?it.members.length+' modes':CAT[it.cats[0]][0]}</small></div>`).join(''):'<p style="grid-column:1/-1;text-align:center;color:var(--sub);font-size:1.3rem">No games here yet.</p>';
+  $('#ggrid').scrollTop=gy;
   const g=ITEMS.find(x=>x.id===S.gsel)||ITEMS[0],fv=S.favs.includes(g.id);
   $('#preview').innerHTML=`<h5>GAME PREVIEW</h5>${scene(...g.art)}<h4 style="margin:0;font-size:1.5rem">${g.title}</h4><div>Difficulty: <span class="stars">${[1,2,3].map(i=>ic('star',1.1).replace('class="ic"',i>g.diff?'class="ic off"':'class="ic"')).join('')}</span></div><div class="ctl">${ic(g.ctrl[0])}<span>${g.members.length>1?g.members.map(m=>m.mode).join(' · '):g.ctrl[1]}</span></div><p>${g.how}</p><button class="pill sm" id="favbtn">${ic('star').replace('class="ic"',fv?'class="ic f"':'class="ic"')} ${fv?'Favorited':'Add to favorites'}</button>`;
   $('#favbtn').onclick=()=>{S.favs=fv?S.favs.filter(x=>x!==g.id):[...S.favs,g.id];store('favs',S.favs);renderFree()};
   $('#freego').classList.toggle('off',solo(g)||isGuest());
 }
-$('#tabs').onclick=e=>{const t=e.target.closest('.tab');if(t){S.filter=t.dataset.f;renderFree()}};
+$('#tabs').onclick=e=>{const t=e.target.closest('.tab');if(t){S.filter=t.dataset.f;$('#ggrid').scrollTop=0;renderFree()}};
 $('#ggrid').onclick=e=>{const c=e.target.closest('.gcard');if(!c)return;if(isGuest())return toast('The host picks the game');const same=S.gsel===c.dataset.id;S.gsel=c.dataset.id;renderFree();if(same)$('#freego').click()};
 $('#freego').onclick=()=>{if(guestBlock())return;const it=ITEMS.find(x=>x.id===S.gsel)||ITEMS[0];if(online()&&!it.members.some(m=>m.net))return toast(it.title+' is Solo only for now');
   const ms=online()?it.members.filter(m=>m.net):it.members;ms.length>1?openModes(it):go([ms[0]])};
