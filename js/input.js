@@ -58,6 +58,15 @@ addEventListener('contextmenu',e=>{if(document.body.classList.contains('playing'
 // ---- control prompts: the line for the device in use, or a note when the game can't use it
 function controlPrompt(g){
   const c=g.controls,d=Input.device;
-  if(c[d])return{device:d,text:c[d],ok:true};
-  const alt=matchMedia('(pointer:coarse)').matches?'touch':'mouse';
-  return{device:alt,text:c[alt],ok:false,note:'This game needs a touch screen or mouse.'}}
+  const out=c[d]?{device:d,text:c[d],ok:true}:{device:matchMedia('(pointer:coarse)').matches?'touch':'mouse',ok:false,note:'This game needs a touch screen or mouse.'};
+  if(!out.text)out.text=c[out.device];
+  out.glyphs=promptGlyphs(out.device,out.text);return out}
+// which Kenney glyphs (js/prompts.js) illustrate a prompt, read from its wording
+function promptGlyphs(d,t){
+  if(d==='keyboard'){const g=[];if(/←|→|arrow/i.test(t))g.push('arrows');if(/1–4|1-4/.test(t))g.push('k1','k2','k3','k4');else if(/1, 2 or 3/.test(t))g.push('k1','k2','k3');
+    if(/SPACE/.test(t))g.push('space');if(/ENTER/.test(t))g.push('enter');return g.length?g:['space']}
+  if(d==='gamepad'){const g=[];if(/D-pad/i.test(t))g.push('dpad');if(/A, B, X or Y|A, B, X, Y/.test(t))g.push('a','b','x','y');else if(/\bB\b/.test(t)&&/\bX\b/.test(t))g.push('a','b','x');else if(/\bA\b/.test(t))g.push('a');return g}
+  if(d==='mouse')return[/drag|Pull back|flick/i.test(t)?'drag':'click'];
+  return[/hold/i.test(t)?'hold':/drag|Pull back|flick/i.test(t)?'drag':'tap']}
+// a prompt as HTML: glyphs, then the words (and why it can't be used, if so)
+const promptHTML=c=>`<span class="kps">${c.glyphs.map(k=>kp(k)).join('')}</span><span>${c.text}${c.ok?'':` <small>${c.note}</small>`}</span>`;

@@ -20,6 +20,17 @@ const BOTN=['Mia','Leo','Sam','Zed','Kiko','Nova','Pip','Juno','Rex','Lulu','Ott
 const store=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage[k]);localStorage[k]=JSON.stringify(v)}catch(e){}};
 
 Object.assign(ICONS,{keyboard:'<path d="M10 8h.01"/><path d="M12 12h.01"/><path d="M14 8h.01"/><path d="M16 12h.01"/><path d="M18 8h.01"/><path d="M6 8h.01"/><path d="M7 16h10"/><path d="M8 12h.01"/><rect width="20" height="16" x="2" y="4" rx="2"/>','mouse-pointer':'<path d="M12.586 12.586 19 19"/><path d="M3.688 3.037a.497.497 0 0 0-.651.651l6.5 15.999a.501.501 0 0 0 .947-.062l1.569-6.083a2 2 0 0 1 1.448-1.479l6.124-1.579a.5.5 0 0 0 .063-.947z"/>',pause:'<rect x="14" y="4" width="4" height="16" rx="1"/><rect x="6" y="4" width="4" height="16" rx="1"/>','rotate-ccw':'<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>'});
+// Lucide icons (ISC) used by the title screen and Free Play
+Object.assign(ICONS,{"pencil":'<path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/>',
+"user-round":'<circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/>',
+"search":'<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+"shuffle":'<path d="m18 14 4 4-4 4"/><path d="m18 2 4 4-4 4"/><path d="M2 18h1.973a4 4 0 0 0 3.3-1.7l5.454-7.6a4 4 0 0 1 3.3-1.7H22"/><path d="M2 6h1.972a4 4 0 0 1 3.6 2.2"/><path d="M22 18h-6.041a4 4 0 0 1-3.3-1.8l-.359-.45"/>',
+"history":'<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/>',
+"clock":'<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
+"house":'<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+"chevron-right":'<path d="m9 18 6-6-6-6"/>'});
+// escape text typed by the player before putting it into HTML
+const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 // ---- state
 let S={pose:0,col:0,mode:'solo',players:[],code:'',queue:[],idx:0,nbots:3,sel:'roulette',gsel:null,filter:'all',from:'hub',vib:true,key:null,
   favs:store('favs')||[],diff:['easy','normal','hard'].includes(store('botDiff'))?store('botDiff'):'normal'};
@@ -59,7 +70,10 @@ const turnTxt=(p,on)=>on?(p.me?'Your turn':'Thinking…'):'';
 
 // ---- screens & timers
 function renderStrip(){const race=S.queue&&S.queue.length>1,many=S.players.length>5;$('#pstrip').classList.toggle('many',many);$('#pstrip').innerHTML=S.players.map(p=>`<div class="scard${p.me?' me':''}" data-id="${p.id}" style="--c:${pc(p)[0]};--tint:${pc(p)[1]}">${av(p,many?1.9:2.3)}<b>${p.name}</b>${race?`<i class="spt">${p.score}</i>`:''}<em class="stag"></em></div>`).join('')}
-function show(id){$$('.screen').forEach(e=>e.classList.toggle('active',e.id===id));
+// screen changes into and out of games get a coloured wipe (skipped with reduced motion)
+const WIPE_IN=new Set(['s-intro','s-res','s-final']);
+function wipe(){const w=$('#wipe');if(!w||matchMedia('(prefers-reduced-motion:reduce)').matches)return;w.classList.remove('run');void w.offsetWidth;w.classList.add('run');w.lastElementChild.onanimationend=()=>w.classList.remove('run')}
+function show(id){const was=$('.screen.active');if(WIPE_IN.has(id)&&(!was||was.id!==id))wipe();$$('.screen').forEach(e=>e.classList.toggle('active',e.id===id));
   {const sc=$('#'+id),ps=$('#pstrip');if(sc.classList.contains('fs')&&id!=='s-mode'){const pl=sc.querySelector(':scope>.plank');pl?pl.after(ps):sc.prepend(ps);renderStrip();ps.style.display=''}else ps.style.display='none'}
   $('#gback').style.display=(id==='s-home'||id==='s-free')?'none':'flex'}
 // later(), sleep(), clearT(), onCleanup() and listen() live in session.js (the game lifecycle)

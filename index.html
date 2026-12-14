@@ -17,24 +17,34 @@
 </head>
 <body>
 <div id="app">
+<div id="wipe" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 <div id="netwait" hidden><div class="panel"><i class="spin"></i><b id="netwaitt"></b></div></div>
 
-<!-- HOME -->
+<!-- HOME / TITLE -->
 <section class="screen active" id="s-home">
- <div class="homewrap">
+ <div class="sky" aria-hidden="true"><i class="rays"></i><i class="hill h1"></i><i class="hill h2"></i><i class="bal b1"></i><i class="bal b2"></i><i class="bal b3"></i></div>
+ <button class="profchip" id="profchip" aria-label="Edit your player"><span id="profav"></span><b id="profname"></b><i data-ic="pencil"></i></button>
+ <div class="title">
   <div class="logo" id="logo1"></div>
-  <div class="panel homecard">
-   <div><p class="ttl">YOUR PLAYER</p><input class="in" id="name" maxlength="10" placeholder="Your name" autocomplete="off"></div>
-   <div class="avatars" id="avs"></div>
-   <div><p class="ttl">YOUR COLOUR</p><div class="swatches" id="cols"></div></div>
-   <button class="bigbtn b-org" id="solo"><i data-ic="bot"></i> Solo vs Bots</button>
-   <div><p class="ttl">PLAY WITH FRIENDS</p>
-    <button class="bigbtn b-pink" id="create"><i data-ic="party-popper"></i> Create Party Room</button>
-    <div class="row" style="margin-top:.8rem"><input class="in" id="joincode" maxlength="4" placeholder="CODE" style="text-transform:uppercase;letter-spacing:.4rem"><button class="bigbtn b-blue" id="join">Join</button></div>
+  <div class="tmenu">
+   <button class="bigbtn b-org tplay" id="solo"><i data-ic="play"></i> Play vs Bots</button>
+   <div class="tfriends panel">
+    <p class="ttl">PLAY WITH FRIENDS</p>
+    <button class="bigbtn b-pink" id="create"><i data-ic="party-popper"></i> Create Room</button>
+    <div class="row joinrow"><input class="in" id="joincode" maxlength="4" placeholder="CODE" autocomplete="off" aria-label="Room code"><button class="bigbtn b-blue" id="join">Join</button></div>
    </div>
   </div>
  </div>
- <div class="homefoot"><button class="pill" id="install" hidden><i data-ic="download"></i> Install app</button><span id="offline" hidden>Works offline</span></div>
+ <div class="homefoot"><button class="pill sm" id="install" hidden><i data-ic="download"></i> Install app</button><span id="offline" hidden>Works offline</span></div>
+ <div class="profwrap" id="profile" role="dialog" aria-modal="true" aria-labelledby="proft">
+  <div class="panel homecard">
+   <h3 id="proft"><i data-ic="user-round"></i> Your player</h3>
+   <div><p class="ttl">NAME</p><input class="in" id="name" maxlength="10" placeholder="Your name" autocomplete="off"></div>
+   <div><p class="ttl">CHARACTER</p><div class="avatars" id="avs"></div></div>
+   <div><p class="ttl">COLOUR</p><div class="swatches" id="cols"></div></div>
+   <button class="bigbtn b-org" id="profok"><i data-ic="check"></i> Done</button>
+  </div>
+ </div>
 </section>
 
 <!-- HUB -->
@@ -54,7 +64,7 @@
 <section class="screen" id="s-free">
  <button class="pill back sm" id="fback"><i data-ic="arrow-left"></i> BACK</button>
  <div class="fhead">
-  <div><h2 class="rainbow">Minigame Free Play</h2><p id="fsub"></p></div>
+  <div class="ftitle"><h2 class="rainbow">Free Play</h2><div class="ftools"><label class="fsearch"><i data-ic="search"></i><input id="fq" type="search" placeholder="Search games" autocomplete="off" aria-label="Search games"></label><button class="pill sm" id="frand"><i data-ic="shuffle"></i> Random</button><p id="fsub"></p></div></div>
   <div class="tabs" id="tabs"></div>
  </div>
  <div class="fbody"><div class="gwrap"><div class="ggrid" id="ggrid"></div></div><div class="preview panel" id="preview"></div></div>
@@ -65,7 +75,7 @@
 <section class="screen" id="s-intro">
  <div class="center">
   <div class="rnd" id="roundlbl"></div>
-  <div class="panel introcard"><div id="iscene" style="width:100%;display:flex;justify-content:center"></div><h2 id="gtitle"></h2><p id="ghow"></p><p class="ctlp" id="gctl"></p></div>
+  <div class="panel introcard"><div id="iscene" style="width:100%;display:flex;justify-content:center"></div><h2 id="gtitle"></h2><div class="facts" id="gfacts"></div><p id="ghow"></p><p class="ctlp" id="gctl"></p></div>
   <div class="count" id="count"></div>
  </div>
 </section>
@@ -204,8 +214,9 @@
  <div class="center">
   <h2 class="rainbow" id="restitle"></h2>
   <div class="rnd" id="ressub"></div>
+  <div class="winner" id="winner"></div>
   <div class="reslist" id="reslist"></div>
-  <div class="resbar"><button class="bigbtn b-blue" id="menubtn">Menu</button><button class="bigbtn b-org" id="next">Next</button><p class="netnote" id="reswait" hidden>Waiting for the host to continue…</p></div>
+  <div class="resbar"><button class="bigbtn b-blue" id="menubtn"><i data-ic="house"></i> Menu</button><button class="bigbtn b-org" id="next">Next</button><p class="netnote" id="reswait" hidden>Waiting for the host to continue…</p></div>
  </div>
 </section>
 
@@ -233,6 +244,7 @@
 <script src="js/core.js"></script>
 <script src="js/registry.js"></script>
 <script src="js/session.js"></script>
+<script src="js/prompts.js"></script>
 <script src="js/input.js"></script>
 <script src="js/net.js"></script>
 <script src="js/games/tap.js"></script>

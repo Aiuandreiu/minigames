@@ -1,0 +1,13 @@
+Input Prompts (1.5A)
+Created/distributed by Kenney (www.kenney.nl)
+Creation date: 11-07-2026
+
+License: (Creative Commons Zero, CC0)
+http://creativecommons.org/publicdomain/zero/1.0/
+
+You can use this content for personal, educational, and commercial purposes.
+
+Support by crediting 'Kenney' or 'www.kenney.nl' (this is not a requirement)
+
+Used in Party World: a selection of the Vector glyphs (keyboard, mouse, touch, Xbox-style buttons),
+converted to inline SVG paths in js/prompts.js (white parts recoloured to follow the text colour).

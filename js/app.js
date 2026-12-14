@@ -7,11 +7,12 @@ $('#logo1').innerHTML=$('#logo2').innerHTML=rainbow('PARTY')+'<br>'+rainbow('WOR
 // ---- games
 // games, categories, online support and party lists all come from the registry (js/registry.js)
 const raceList=()=>Games.party(online());
+const ITEMS_N=Games.items().length;
 const MODES=[
- {id:'board',t:'Board Party',s:'10–25 Turns · Roll & Play',c:'#e89a16',tint:'#fff0d0',soon:1,art:['linear-gradient(#ffe5a8,#ffd08a)',[['map',50,52,5.4],['dices',80,22,2.2],['flag',20,26,1.8]]]},
- {id:'team',t:'Team Trials',s:'Co-op & Versus Challenges',c:'#3b8de8',tint:'#e3f1fd',soon:1,art:['linear-gradient(#cfeaff,#a3d2f5)',[['users-round',50,52,5.4],['swords',82,24,2],['sparkles',18,26,1.8]]]},
- {id:'roulette',t:'Party Roulette',s:'Fast-Paced Mini-Game Gauntlet',c:'#2fa95a',tint:'#e1f6e8',art:['linear-gradient(#d4f6c4,#a4e5b0)',[['ferris-wheel',50,52,5.4],['timer',82,24,2.2],['star',18,26,1.8]]]},
- {id:'free',t:'Minigame Free Play',s:'Practice & Choose Any Game',c:'#d63f93',tint:'#fde4f1',art:['linear-gradient(#fbd3ea,#f2aad6)',[['gamepad-2',50,50,5.4],['trophy',82,24,2],['flag',18,24,1.8],['dices',20,78,1.8],['target',82,78,1.8]]]},
+ {id:'board',t:'Board Party',s:'Roll the dice, race round the board and play a minigame every turn.',meta:['users','2–4'],meta2:['clock','20–40 min'],c:'#e89a16',tint:'#fff0d0',soon:1,art:['linear-gradient(#ffe5a8,#ffd08a)',[['map',50,52,5.4],['dices',80,22,2.2],['flag',20,26,1.8]]]},
+ {id:'team',t:'Team Trials',s:'Pair up for co-op and team-versus challenges.',meta:['users','4'],meta2:['clock','10–20 min'],c:'#3b8de8',tint:'#e3f1fd',soon:1,art:['linear-gradient(#cfeaff,#a3d2f5)',[['users-round',50,52,5.4],['swords',82,24,2],['sparkles',18,26,1.8]]]},
+ {id:'roulette',t:'Party Roulette',s:'Minigames back to back in a random order. Points add up to crown a winner!',meta:['users','1–8'],meta2:['clock','~15 min'],c:'#2fa95a',tint:'#e1f6e8',art:['linear-gradient(#d4f6c4,#a4e5b0)',[['ferris-wheel',50,52,5.4],['timer',82,24,2.2],['star',18,26,1.8]]]},
+ {id:'free',t:'Free Play',s:'Pick any minigame and play it as often as you like.',meta:['users','1–8'],meta2:['gamepad-2',ITEMS_N+' games'],c:'#d63f93',tint:'#fde4f1',art:['linear-gradient(#fbd3ea,#f2aad6)',[['gamepad-2',50,50,5.4],['trophy',82,24,2],['flag',18,24,1.8],['dices',20,78,1.8],['target',82,78,1.8]]]},
 ];
 // ---- modals
 const DIFFNOTE={easy:'Bots are slow, sloppy and forgetful. Good for little ones.',normal:'Bots play a fair, balanced game.',hard:'Bots react fast, aim true, remember everything and think ahead.'};
@@ -35,18 +36,30 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-modal]');i
 function renderPick(){keepFocus(renderPick0)}
 function renderPick0(){$('#cols').innerHTML=PAL.map((c,i)=>`<button class="cs${i===S.col?' sel':''}" data-i="${i}" style="--c:${c[0]}" aria-label="Colour ${i+1}" aria-pressed="${i===S.col}"></button>`).join('');
   $('#avs').innerHTML=Array.from({length:POSE.n},(_,i)=>{const u=poseURL(i,PAL[S.col][0]);return `<div class="av${i===S.pose?' sel':''}" data-i="${i}" role="button" tabindex="0" aria-label="Character ${i+1}" aria-pressed="${i===S.pose}">${u?`<img alt="" src="${u}">`:''}</div>`}).join('')}
-renderPick();
-POSE.img.addEventListener('load',()=>{POSE.url={};renderPick();if(S.players.length){renderDocks();const a=$('.screen.active');if(a&&a.classList.contains('fs')&&a.id!=='s-mode')renderStrip()}});
-$('#avs').onclick=e=>{const a=e.target.closest('.av');if(!a)return;S.pose=+a.dataset.i;renderPick()};
-$('#cols').onclick=e=>{const c=e.target.closest('.cs');if(!c)return;S.col=+c.dataset.i;renderPick()};
+// profile: saved on this device, edited in the pop-up panel; the title screen shows it as a chip
+{const p=store('profile');if(p){if(typeof p.name==='string')$('#name').value=p.name.slice(0,10);if(p.pose>=0&&p.pose<POSE.n)S.pose=p.pose;if(p.col>=0&&p.col<PAL.length)S.col=p.col}}
+function renderChip(){const p={name:$('#name').value.trim()||'Player',pose:S.pose,ci:S.col};$('#profname').textContent=p.name;$('#profav').innerHTML=av(p,2.6)}
+function saveProfile(){store('profile',{name:$('#name').value.trim(),pose:S.pose,col:S.col});renderChip()}
+const openProfile=()=>{$('#profile').classList.add('on');setTimeout(()=>$('#name').focus(),50)};
+const closeProfile=()=>{$('#profile').classList.remove('on');saveProfile();$('#profchip').focus()};
+$('#profchip').onclick=openProfile;$('#profok').onclick=closeProfile;
+$('#profile').onclick=e=>{if(e.target.id==='profile')closeProfile()};
+$('#profile').onkeydown=e=>{if(e.key==='Escape'){e.stopPropagation();closeProfile()}else if(e.key==='Enter'&&e.target.id==='name')closeProfile()};
+$('#name').oninput=renderChip;
+renderPick();renderChip();
+POSE.img.addEventListener('load',()=>{POSE.url={};renderPick();renderChip();if(S.players.length){renderDocks();const a=$('.screen.active');if(a&&a.classList.contains('fs')&&a.id!=='s-mode')renderStrip()}});
+$('#avs').onclick=e=>{const a=e.target.closest('.av');if(!a)return;S.pose=+a.dataset.i;renderPick();renderChip()};
+$('#cols').onclick=e=>{const c=e.target.closest('.cs');if(!c)return;S.col=+c.dataset.i;renderPick();renderChip()};
+// the first time, pick a name and character before playing
+const needProfile=()=>{if(store('profile'))return false;openProfile();toast('Pick a name and character first');return true};
 const mk=()=>({id:'me',name:$('#name').value.trim()||'You',pose:S.pose,ci:S.col,score:0,me:true});
 function addBot(){if(S.players.length>=8)return false;
   const pick=(all,used)=>{const f=all.filter(x=>!used.includes(x));return(f.length?f:all)[Math.random()*(f.length?f.length:all.length)|0]};
   const nm=pick(BOTN,S.players.map(q=>q.name)),ci=pick([...PAL.keys()],S.players.map(q=>q.ci)),ps=pick([...Array(POSE.n).keys()],S.players.map(q=>q.pose));
   S.players.push({id:'b'+S.players.length+nm,name:nm,pose:ps,ci,score:0,bot:true});return true}
-$('#solo').onclick=()=>{clearT();S.mode='solo';S.code='';S.players=[mk()];for(let i=0;i<S.nbots;i++)addBot();openHub()};
-$('#create').onclick=()=>hostRoom();
-$('#join').onclick=()=>{const c=$('#joincode').value.toUpperCase().replace(/[^A-Z]/g,'');if(c.length<4)return $('#joincode').focus();joinRoom(c)};
+$('#solo').onclick=()=>{if(needProfile())return;clearT();S.mode='solo';S.code='';S.players=[mk()];for(let i=0;i<S.nbots;i++)addBot();openHub()};
+$('#create').onclick=()=>{if(!needProfile())hostRoom()};
+$('#join').onclick=()=>{if(needProfile())return;const c=$('#joincode').value.toUpperCase().replace(/[^A-Z]/g,'');if(c.length<4)return $('#joincode').focus();joinRoom(c)};
 $('#joincode').onkeydown=e=>{if(e.key==='Enter')$('#join').click()};
 // a shared link like ...?room=ABCD fills in the code
 {const c=new URLSearchParams(location.search).get('room');if(c&&/^[A-Za-z]{4}$/.test(c))$('#joincode').value=c.toUpperCase()}
@@ -69,7 +82,7 @@ function renderDocks0(){
 function openHub(){clearT();if(isHost()){N.inRun=false;toAll({t:'hub'})}S.players.forEach(p=>p.score=0);S.from='hub';renderCards();renderDocks();show('s-hub')}
 function renderCards(){keepFocus(renderCards0)}
 function renderCards0(){
-  $('#cards').innerHTML=MODES.map(m=>`<div class="mcard${m.soon?' soon':''}${S.sel===m.id?' sel':''}" data-id="${m.id}" role="button" tabindex="0" aria-pressed="${S.sel===m.id}"${m.soon?' aria-disabled="true"':''} style="--c:${m.c};--tint:${m.tint}">${m.soon?'<span class="ribbon">COMING SOON</span>':''}${scene(...m.art)}<h3>${m.t}</h3><p>${m.s}</p></div>`).join('');
+  $('#cards').innerHTML=MODES.map(m=>`<div class="mcard${m.soon?' soon':''}${S.sel===m.id?' sel':''}" data-id="${m.id}" role="button" tabindex="0" aria-pressed="${S.sel===m.id}"${m.soon?' aria-disabled="true"':''} style="--c:${m.c};--tint:${m.tint}">${scene(...m.art)}${m.soon?`<span class="mlock">${ic('lock')} COMING SOON</span>`:''}<h3>${m.t}</h3><div class="mfoot"><p>${m.s}</p><span class="mmeta">${ic(m.meta[0])} ${m.meta[1]}<span>·</span>${ic(m.meta2[0])} ${m.meta2[1]}</span></div></div>`).join('');
   $('#hubgo').classList.toggle('off',!!MODES.find(x=>x.id===S.sel).soon)}
 $('#cards').onclick=e=>{const c=e.target.closest('.mcard');if(!c||guestBlock())return;const m=MODES.find(x=>x.id===c.dataset.id);
   if(m.soon)return toast(m.t+' is coming soon!');if(S.sel===m.id)return startHub();S.sel=m.id;renderCards()};
@@ -78,7 +91,17 @@ $('#hubgo').onclick=()=>{if(guestBlock())return;const m=MODES.find(x=>x.id===S.s
 
 // ---- free play
 // [filter, icon, label, colour, short label for phones]
-const TABS=[['all','layout-grid','All','#f3e6c9','All'],['ffa','users','Free-for-All','#d9ecfc','Free'],['1v3','users','1 vs 3','#fdf0c4','1v3'],['2v2','users-round','2 vs 2','#d6f1de','2v2'],['duel','swords','Duel','#fbd9d9','Duel'],['fav','star','Favorites','#f3e6c9','Favs']];
+const TABS=[['all','layout-grid','All','#f3e6c9','All'],['ffa','users','Free-for-All','#d9ecfc','Free'],['1v3','users','1 vs 3','#fdf0c4','1v3'],['2v2','users-round','2 vs 2','#d6f1de','2v2'],['duel','swords','Duel','#fbd9d9','Duel'],['fav','star','Favorites','#f3e6c9','Favs'],['recent','history','Recent','#e6defa','Last']];
+// recently played Free Play cards, newest first (saved on this device)
+S.recent=store('recent')||[];
+const markPlayed=q=>{const ids=[...new Set(q.map(g=>(ITEMS.find(it=>it.members.includes(g))||{}).id).filter(Boolean))];if(!ids.length)return;S.recent=[...ids,...S.recent.filter(x=>!ids.includes(x))].slice(0,8);store('recent',S.recent)};
+// the facts shown for a card: players, length, where it can be played, which inputs work
+function itemFacts(it){const ms=it.members,mn=Math.min(...ms.map(m=>m.players.min)),mx=Math.max(...ms.map(m=>m.players.max));
+  const ds=ms.map(m=>m.duration),lo=Math.min(...ds),hi=Math.max(...ds),t=s=>s<60?s+' s':Math.round(s/60)+' min';
+  const inp=[['touch','tap'],['mouse','click'],['keyboard','space'],['gamepad','a']].filter(([d])=>ms.some(m=>m.controls[d]));
+  return{players:mn===mx?mn+'':mn+'–'+mx,time:lo===hi?'~'+t(lo):t(lo)+'–'+t(hi),where:it.online?'Solo & online':'Solo only',inputs:inp}}
+// why the selected card can't be played right now, if it can't
+const whyNot=it=>{if(online()&&!it.online)return it.title+' can only be played solo for now. Leave the room to play it with bots.';const ms=it.members.filter(m=>!Games.blocker(m,{online:online()}));return ms.length?'':Games.blocker(it.members[0],{online:online()})};
 const ITEMS=Games.items();
 function openFree(){clearT();if(isHost()){N.inRun=false;toAll({t:'hub',free:1})}S.from='free';if(!ITEMS.find(x=>x.id===S.gsel))S.gsel=ITEMS[0].id;
   $('#fsub').textContent=isGuest()?'The host picks the game • '+S.players.length+' Players':'Choose any game to play! • '+S.players.length+' Players • '+diffName()+' bots';
@@ -86,23 +109,31 @@ function openFree(){clearT();if(isHost()){N.inRun=false;toAll({t:'hub',free:1})}
 function renderFree(){keepFocus(renderFree0)}
 function renderFree0(){
   $('#tabs').innerHTML=TABS.map(t=>`<button class="tab${S.filter===t[0]?' on':''}" data-f="${t[0]}" aria-pressed="${S.filter===t[0]}" aria-label="${t[2]}" style="--tc:${t[3]}">${ic(t[1])}<span class="tl">${t[2]}</span><span class="ts">${t[4]}</span></button>`).join('');
-  const list=ITEMS.filter(it=>S.filter==='all'||(S.filter==='fav'?S.favs.includes(it.id):it.categories.includes(S.filter)));
+  const q=(S.q||'').trim().toLowerCase();
+  let list=S.filter==='recent'?S.recent.map(id=>ITEMS.find(x=>x.id===id)).filter(Boolean):ITEMS.filter(it=>S.filter==='all'||(S.filter==='fav'?S.favs.includes(it.id):it.categories.includes(S.filter)));
+  if(q)list=list.filter(it=>(it.title+' '+it.description+' '+it.members.map(m=>m.title).join(' ')).toLowerCase().includes(q));
+  S.flist=list;
   const solo=it=>online()&&!it.online;
   // re-rendering the grid would jump back to the top: keep the scroll position
   const gy=$('#ggrid').scrollTop;
-  $('#ggrid').innerHTML=list.length?list.map(it=>`<div class="gcard${S.gsel===it.id?' sel':''}${solo(it)?' solo':''}" data-id="${it.id}" role="button" tabindex="0" aria-pressed="${S.gsel===it.id}"${solo(it)?' aria-disabled="true"':''}>${solo(it)?'<span class="ribbon">SOLO ONLY</span>':''}${S.favs.includes(it.id)?`<span class="fav">${ic('star')}</span>`:''}${scene(...it.art)}<h4>${it.title}</h4><small>${ic(CATEGORIES[it.categories[0]].icon)} ${it.members.length>1?it.members.length+' modes':CATEGORIES[it.categories[0]].label}</small></div>`).join(''):'<p style="grid-column:1/-1;text-align:center;color:var(--sub);font-size:1.3rem">No games here yet.</p>';
+  $('#ggrid').innerHTML=list.length?list.map(it=>`<div class="gcard${S.gsel===it.id?' sel':''}${solo(it)?' solo':''}" data-id="${it.id}" role="button" tabindex="0" aria-pressed="${S.gsel===it.id}"${solo(it)?' aria-disabled="true"':''}>${solo(it)?'<span class="ribbon">SOLO ONLY</span>':''}${S.favs.includes(it.id)?`<span class="fav">${ic('star')}</span>`:''}${scene(...it.art)}<h4>${it.title}</h4><small>${ic(CATEGORIES[it.categories[0]].icon)} ${it.members.length>1?it.members.length+' modes':CATEGORIES[it.categories[0]].label}</small></div>`).join(''):`<p class="gempty">${q?`No games match “${esc(S.q.trim())}”.`:S.filter==='recent'?'Games you play show up here.':S.filter==='fav'?'Tap ☆ Add to favorites on a game to keep it here.':'No games here yet.'}</p>`;
   $('#ggrid').scrollTop=gy;
   const g=ITEMS.find(x=>x.id===S.gsel)||ITEMS[0],fv=S.favs.includes(g.id);
-  $('#preview').innerHTML=`<h5>GAME PREVIEW</h5>${scene(...g.art)}<h4 style="margin:0;font-size:1.5rem">${g.title}</h4><div>Difficulty: <span class="stars" role="img" aria-label="${g.difficulty} of 3">${[1,2,3].map(i=>ic('star',1.1).replace('class="ic"',i>g.difficulty?'class="ic off"':'class="ic"')).join('')}</span></div><div class="ctl">${ic(g.controls.icon)}<span>${g.members.length>1?g.members.map(m=>m.group.mode).join(' · '):controlPrompt(g).text}</span></div><p>${g.description}</p><button class="pill sm" id="favbtn">${ic('star').replace('class="ic"',fv?'class="ic f"':'class="ic"')} ${fv?'Favorited':'Add to favorites'}</button>`;
+  $('#preview').innerHTML=`<h5>GAME PREVIEW</h5>${scene(...g.art)}<h4 style="margin:0;font-size:1.5rem">${g.title}</h4><div>Difficulty: <span class="stars" role="img" aria-label="${g.difficulty} of 3">${[1,2,3].map(i=>ic('star',1.1).replace('class="ic"',i>g.difficulty?'class="ic off"':'class="ic"')).join('')}</span></div>${(f=>`<div class="facts"><span title="Players">${ic('users')} ${f.players}</span><span title="Length">${ic('clock')} ${f.time}</span><span title="Where">${ic(g.online?'wifi':'bot')} ${f.where}</span><span class="inputs" title="Works with">${f.inputs.map(([d,k])=>kp(k,1.5).replace('class="kp"',`class="kp" aria-label="${d}"`)).join('')}</span></div>`)(itemFacts(g))}<div class="ctl">${g.members.length>1?`${ic(g.controls.icon)}<span>${g.members.map(m=>m.group.mode).join(' · ')}</span>`:promptHTML(controlPrompt(g))}</div><p>${g.description}</p>${whyNot(g)?`<p class="whynot">${ic('lock')} ${whyNot(g)}</p>`:''}<button class="pill sm" id="favbtn">${ic('star').replace('class="ic"',fv?'class="ic f"':'class="ic"')} ${fv?'Favorited':'Add to favorites'}</button>`;
   $('#favbtn').onclick=()=>{S.favs=fv?S.favs.filter(x=>x!==g.id):[...S.favs,g.id];store('favs',S.favs);renderFree()};
   $('#freego').classList.toggle('off',solo(g)||isGuest());
 }
 $('#tabs').onclick=e=>{const t=e.target.closest('.tab');if(t){S.filter=t.dataset.f;$('#ggrid').scrollTop=0;renderFree()}};
+$('#fq').oninput=e=>{S.q=e.target.value;$('#ggrid').scrollTop=0;renderFree()};
+$('#fq').onkeydown=e=>{if(e.key==='Escape'&&e.target.value){e.stopPropagation();e.target.value='';S.q='';renderFree()}else if(e.key==='Enter'&&S.flist&&S.flist.length){S.gsel=S.flist[0].id;renderFree();e.target.blur()}};
+// Random: pick a playable game from the cards shown and bring it into view
+$('#frand').onclick=()=>{if(guestBlock())return;const ok=(S.flist&&S.flist.length?S.flist:ITEMS).filter(it=>!whyNot(it)),pool=ok.length>1?ok.filter(it=>it.id!==S.gsel):ok;if(!pool.length)return toast('No playable games here');
+  S.gsel=pool[Math.random()*pool.length|0].id;renderFree();const c=$(`.gcard[data-id="${S.gsel}"]`);c&&c.scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
 $('#ggrid').onclick=e=>{const c=e.target.closest('.gcard');if(!c)return;if(isGuest())return toast('The host picks the game');const same=S.gsel===c.dataset.id;S.gsel=c.dataset.id;renderFree();if(same)$('#freego').click()};
 $('#freego').onclick=()=>{if(guestBlock())return;const it=ITEMS.find(x=>x.id===S.gsel)||ITEMS[0];if(online()&&!it.online)return toast(it.title+' is Solo only for now');
   const ms=it.members.filter(m=>!Games.blocker(m,{online:online()}));if(!ms.length)return toast(Games.blocker(it.members[0],{online:online()}));ms.length>1?openModes(it):go([ms[0]])};
 // start games: in a room the host tells everyone
-const go=q=>isHost()?hostRun(q):startRun(q);
+const go=q=>{if(S.from==='free')markPlayed(q);return isHost()?hostRun(q):startRun(q)};
 function openModes(it){clearT();S.modeItem=it;$('#modetitle').textContent=it.title;
   $('#modegrid').innerHTML=it.members.map((m,i)=>`<div class="mcd" data-i="${i}" role="button" tabindex="0">${scene(...m.art)}<h4>${m.group.mode}</h4><small>${ic(CATEGORIES[m.category].icon)} ${CATEGORIES[m.category].players}</small><p>${m.description}</p><button class="pill">${ic('gamepad-2')} Play</button></div>`).join('');
   show('s-mode')}
@@ -120,7 +151,7 @@ async function playRound(){
   // one session per round: initialize ends any previous game and checks this one may run
   const s=new GameSession(g,{onFinish:order=>netDone(g,order),onFail:()=>online()?netDone(g,S.players.map(p=>({p,txt:'—',k:0}))):(S.from==='free'?openFree():openHub())});
   try{s.initialize()}catch(e){toast(e.message);return S.from==='free'?openFree():openHub()}
-  $('#iscene').innerHTML=scene(...g.art);$('#gtitle').textContent=g.title;$('#ghow').textContent=g.description;$('#count').textContent='';
+  $('#iscene').innerHTML=scene(...g.art);$('#gtitle').textContent=g.title;{const it=ITEMS.find(x=>x.members.includes(g)),f=it&&itemFacts({...it,members:[g]});$('#gfacts').innerHTML=f?`<span>${ic(CATEGORIES[g.category].icon)} ${CATEGORIES[g.category].label}</span><span>${ic('users')} ${f.players}</span><span>${ic('clock')} ${f.time}</span>`:''}$('#ghow').textContent=g.description;$('#count').textContent='';
   introControls(g);show('s-intro');
   const ready=netBeforeRound(g);
   for(const n of [3,2,1]){$('#count').textContent=n;await sleep(900)}
@@ -131,7 +162,7 @@ async function playRound(){
   s.start();
 }
 // how to play this game on the device in use (updates if the player switches to keyboard or a gamepad)
-function introControls(g){const c=controlPrompt(g);$('#gctl').innerHTML=`${ic(c.device==='keyboard'?'keyboard':c.device==='gamepad'?'gamepad-2':c.device==='mouse'?'mouse-pointer':'hand')} <span>${c.text}${c.ok?'':` <small>${c.note}</small>`}</span>`}
+function introControls(g){$('#gctl').innerHTML=promptHTML(controlPrompt(g))}
 Input.onDevice(()=>{if(SESSION&&$('#s-intro').classList.contains('active'))introControls(SESSION.game)});
 const badge=i=>`<span class="plc" aria-label="Place ${i+1}">${i===0?ic('trophy'):i<3?ic('medal'):''}<b>${i+1}</b></span>`;
 function results(g,order){
@@ -141,7 +172,11 @@ function results(g,order){
   R.entries.forEach(e=>{e.pts=e.place?PTS[e.place-1]||3:0;e.player.score+=e.pts});
   $('#restitle').textContent=g.title;$('#ressub').textContent=race?`Round ${S.idx+1} of ${S.queue.length}`:'Results';
   $('#reslist').innerHTML=R.entries.map((e,i)=>`<div class="rank${e.player.me?' me':''}" style="animation-delay:${i*.12}s"><span class="n">${e.place?badge(e.place-1):'–'}</span><span class="nm">${av(e.player,2.3)} ${e.player.name}<small>${e.label}</small></span>${race?`<span class="pt">+${e.pts}</span>`:''}</div>`).join('');
-  $('#next').innerHTML=race?(S.idx===S.queue.length-1?'Final results':'Next'):'Play again';
+  // winner callout: first place (or everyone tied for first)
+  {const W=R.entries.filter(e=>e.place===1).map(e=>e.player),all=R.entries.length;
+   $('#winner').innerHTML=W.length&&W.length<all?`<div class="wavs">${W.slice(0,4).map(p=>av(p,3.6)).join('')}</div><b>${W.length>1?W.map(p=>esc(p.name)).join(' & ')+' tie!':esc(wn(W[0]))+'!'}</b>`:all&&W.length===all?'<b>It&#39;s a draw!</b>':'';
+   $('#winner').classList.toggle('me',W.some(p=>p.me))}
+  $('#next').innerHTML=race?(S.idx===S.queue.length-1?`${ic('trophy')} Final results`:`Next ${ic('chevron-right')}`):`${ic('rotate-ccw')} Play again`;
   $('#menubtn').style.display=race?'none':'';
   const gw=isGuest();$('#next').style.display=gw?'none':'';if(gw)$('#menubtn').style.display='none';$('#reswait').hidden=!gw;
   show('s-res');
