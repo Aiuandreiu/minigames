@@ -194,13 +194,13 @@ svg:not(.ic) :is(path,rect,circle,ellipse,line,polyline,polygon)[stroke-width="4
 svg:not(.ic) :is(path,rect,circle,ellipse,line,polyline,polygon)[stroke-width="2.5"],svg:not(.ic) :is(path,rect,circle,ellipse,line,polyline,polygon)[stroke-width="2.6"],svg:not(.ic) :is(path,rect,circle,ellipse,line,polyline,polygon)[stroke-width="3"],svg:not(.ic) :is(path,rect,circle,ellipse,line,polyline,polygon)[stroke-width="3.5"]{stroke-width:var(--lm)}
 svg:not(.ic) :is(path,rect,circle,ellipse,line,polyline,polygon)[stroke-width="1.5"],svg:not(.ic) :is(path,rect,circle,ellipse,line,polyline,polygon)[stroke-width="1.6"],svg:not(.ic) :is(path,rect,circle,ellipse,line,polyline,polygon)[stroke-width="1.8"],svg:not(.ic) :is(path,rect,circle,ellipse,line,polyline,polygon)[stroke-width="2"],svg:not(.ic) :is(path,rect,circle,ellipse,line,polyline,polygon)[stroke-width="2.2"],svg:not(.ic) :is(path,rect,circle,ellipse,line,polyline,polygon)[stroke-width=".5"],svg:not(.ic) :is(path,rect,circle,ellipse,line,polyline,polygon)[stroke-width=".6"]{stroke-width:var(--ls)}
 .slw{position:relative;flex:none;height:min(100cqh,100cqw*1.5);aspect-ratio:2/3}.slw canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
-#s-sling2{background:radial-gradient(#ffffff40 14%,transparent 15%) 0 0/2.6rem 2.6rem,#ff9a3c}#s-sling{background:radial-gradient(#ffffff40 14%,transparent 15%) 0 0/2.6rem 2.6rem,#8ec5ff}#s-ludo{background:radial-gradient(#ffffff40 14%,transparent 15%) 0 0/2.6rem 2.6rem,var(--accent-soft)}#s-bg{background:radial-gradient(#ffffff40 14%,transparent 15%) 0 0/2.6rem 2.6rem,#9ad9a0}
+#s-sling2{--gcol:#ff9a3c;background:radial-gradient(#ffffff40 14%,transparent 15%) 0 0/2.6rem 2.6rem,#ff9a3c}#s-sling{--gcol:#8ec5ff;background:radial-gradient(#ffffff40 14%,transparent 15%) 0 0/2.6rem 2.6rem,#8ec5ff}#s-ludo{background:radial-gradient(#ffffff40 14%,transparent 15%) 0 0/2.6rem 2.6rem,var(--accent-soft)}#s-bg{--gcol:#9ad9a0;background:radial-gradient(#ffffff40 14%,transparent 15%) 0 0/2.6rem 2.6rem,#9ad9a0}
 .dice{display:flex;gap:.5rem;justify-content:center;flex-wrap:wrap;min-height:3.4rem}.dsv{width:3.2rem;height:3.2rem}.dsv.dim{opacity:.3}
 .bgb{flex:none;width:min(100cqw,100cqh*1.4);aspect-ratio:1.4;border:var(--lk) solid var(--line);border-radius:var(--r-lg);overflow:hidden;box-shadow:var(--sh-game-3)}.bgb svg{width:100%;height:100%;display:block}
 #bgoff{opacity:.4}#bgoff.on{opacity:1;background:var(--success)}
 .hlr{animation:hpulse .7s infinite alternate}@keyframes hpulse{from{opacity:.95}to{opacity:.3}}.bgsv [data-pt]{cursor:pointer}
 .lt{transition:transform .3s;cursor:default}.lt .rg{display:none}.lt.ok{cursor:pointer}.lt.ok .rg{display:block;animation:pulse .7s infinite alternate}@keyframes pulse{to{stroke-opacity:.35}}
-#s-sw{background:radial-gradient(#ffffff40 14%,transparent 15%) 0 0/2.6rem 2.6rem,#5fd0c8}
+#s-sw{--gcol:#5fd0c8;background:radial-gradient(#ffffff40 14%,transparent 15%) 0 0/2.6rem 2.6rem,#5fd0c8}
 .swgrid{width:100%;height:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(16rem,30rem) minmax(0,1fr);gap:.6rem 1.2rem;padding:0 1.2rem 1rem;align-items:center}
 .swcol{display:grid;grid-template-columns:repeat(var(--sc,1),minmax(0,1fr));gap:.6rem .8rem;align-content:center;justify-items:center}
 .swc{display:flex;justify-content:center}
@@ -218,7 +218,7 @@ svg:not(.ic) :is(path,rect,circle,ellipse,line,polyline,polygon)[stroke-width="1
 .spod.win .spname{background:var(--primary)}.spod.win .spch{animation:swwin .7s infinite alternate}@keyframes swwin{to{transform:translateY(-.7rem)}}
 @media(max-aspect-ratio:1/1){.swgrid{grid-template-columns:1fr 1fr;grid-template-areas:"l r" "c c";align-content:space-between}.swl{grid-area:l}.swr{grid-area:r}.swc{grid-area:c}
  .spch{height:clamp(2.8rem,calc((100cqh - 26rem)/var(--rows,2) - 3rem),6rem)}.spod.me .spch{height:clamp(6.5rem,calc(100cqh - 32rem),20rem)}.spod.me .spdisp{font-size:clamp(2.2rem,12cqw,4rem)}.swmsg{font-size:1.1rem}.spdisp{font-size:1.1rem}}
-#s-cup{background:radial-gradient(#ffffff40 14%,transparent 15%) 0 0/2.6rem 2.6rem,#c995ff}
+#s-cup{--gcol:#c995ff;background:radial-gradient(#ffffff40 14%,transparent 15%) 0 0/2.6rem 2.6rem,#c995ff}
 .cupstage{position:relative;align-self:center;width:min(44rem,100cqw,calc((100cqh - 4rem)*1.7));aspect-ratio:1.7;background:#a46bdb55;border:var(--lk) solid var(--line);border-radius:var(--r-xl);overflow:hidden}
 .cupstage:before{content:"";position:absolute;left:0;right:0;bottom:0;height:34%;background:#8d52c455}
 .cupw{position:absolute;left:0;bottom:12%;width:24%;transition:none}
@@ -237,14 +237,14 @@ svg:not(.ic) :is(path,rect,circle,ellipse,line,polyline,polygon)[stroke-width="1
 .fs .rank{background:#fff;border:var(--lm) solid var(--ol);box-shadow:none}.fs .rank.me{background:var(--primary-soft)}
 .fs .ttl{color:var(--ink);font-weight:800}
 .scene>svg.th{position:absolute;inset:7%;width:86%;height:86%}
-#s-darts{background:radial-gradient(#ffffff26 14%,transparent 15%) 0 0/2.6rem 2.6rem,#2f7fbf}
+#s-darts{--gcol:#2f7fbf;background:radial-gradient(#ffffff26 14%,transparent 15%) 0 0/2.6rem 2.6rem,#2f7fbf}
 .dgrid{width:var(--bs);height:var(--bs);flex:none}
 .dboard{position:relative;width:100%;height:100%;filter:drop-shadow(0 .5rem 0 var(--line-a33))}
 .dboard>svg{position:absolute;inset:0;width:100%;height:100%}
 .aimdot{position:absolute;width:1.9rem;height:1.9rem;margin:-.95rem;border-radius:50%;background:#fff;border:.25rem solid #e0301e;box-shadow:0 0 0 .1rem var(--line);display:none;pointer-events:none}
 .aimdot::after{content:"";position:absolute;inset:.45rem;border-radius:50%;background:#e0301e}
 .dd{position:absolute;width:1.3rem;height:1.3rem;margin:-.65rem;border-radius:50%;background:var(--c);border:.2rem solid #fff;box-shadow:0 0 0 .12rem var(--line);animation:pop .2s}
-#s-c4{background:radial-gradient(#ffffff40 14%,transparent 15%) 0 0/2.6rem 2.6rem,#6fd3b2}
+#s-c4{--gcol:#6fd3b2;background:radial-gradient(#ffffff40 14%,transparent 15%) 0 0/2.6rem 2.6rem,#6fd3b2}
 .c4{position:relative;width:min(100cqw,(100cqh - 1.8rem)*1.06);aspect-ratio:700/660;flex:none;margin-top:1.6rem;filter:drop-shadow(0 .5rem 0 var(--line-a33))}
 .c4>svg{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}
 .c4chips{position:absolute;inset:0;z-index:1}
@@ -256,7 +256,7 @@ svg:not(.ic) :is(path,rect,circle,ellipse,line,polyline,polygon)[stroke-width="1
 .c4cols{position:absolute;left:5%;right:5%;top:0;bottom:0;z-index:4;display:flex}
 .c4cols i{flex:1;cursor:pointer}
 .cc{width:2.4rem;height:2.4rem;border-radius:50%;box-sizing:border-box;border:var(--lm) solid var(--line);background:radial-gradient(circle,var(--c2) 0 46%,var(--c1) 48%);flex:none}
-#s-ship{background:repeating-linear-gradient(0deg,#ffffff1c 0 .25rem,transparent .25rem 2.2rem),#3fb6e6}
+#s-ship{--gcol:#3fb6e6;background:repeating-linear-gradient(0deg,#ffffff1c 0 .25rem,transparent .25rem 2.2rem),#3fb6e6}
 .bstage{display:flex;align-items:center;justify-content:center;gap:1.4rem;--ew:min(100cqh,62cqw);--mw:min(70cqh,30cqw)}
 .bmine{display:flex;flex-direction:column;align-items:center;gap:.4rem}.blbl{margin:0;font-size:1.05rem;background:#fff;border:var(--lm) solid var(--line);border-radius:var(--r-md);padding:0 .8rem}
 @media(max-aspect-ratio:1/1){.bstage{flex-direction:column;gap:.6rem;--ew:min(100cqw,62cqh);--mw:min(28cqh,60cqw)}}
@@ -274,12 +274,12 @@ svg:not(.ic) :is(path,rect,circle,ellipse,line,polyline,polygon)[stroke-width="1
 .mk.new{animation:pop .25s}
 .bd.dim #bEc{opacity:.55}
 .place .sh{pointer-events:auto;cursor:grab;touch-action:none}
-#s-tb{background:radial-gradient(#ffffff2e 14%,transparent 15%) 0 0/2.6rem 2.6rem,var(--tbbg,#ffb347)}
+#s-tb{--gcol:#ffb347);background:radial-gradient(#ffffff2e 14%,transparent 15%) 0 0/2.6rem 2.6rem,var(--tbbg,#ffb347)}
 #tbwrap{position:relative;width:100%;height:100%}
 #tbc{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
-#s-tap{background:radial-gradient(#ffffff2e 14%,transparent 15%) 0 0/2.6rem 2.6rem,#6fd08c}
-#s-draw{background:radial-gradient(#ffffff2e 14%,transparent 15%) 0 0/2.6rem 2.6rem,#ff8fa3}
-#s-pop{background:radial-gradient(#ffffff40 14%,transparent 15%) 0 0/2.6rem 2.6rem,#ffd966}
+#s-tap{--gcol:#6fd08c;background:radial-gradient(#ffffff2e 14%,transparent 15%) 0 0/2.6rem 2.6rem,#6fd08c}
+#s-draw{--gcol:#ff8fa3;background:radial-gradient(#ffffff2e 14%,transparent 15%) 0 0/2.6rem 2.6rem,#ff8fa3}
+#s-pop{--gcol:#ffd966;background:radial-gradient(#ffffff40 14%,transparent 15%) 0 0/2.6rem 2.6rem,#ffd966}
 .track{display:flex;flex-direction:column;gap:.7rem;flex:1;justify-content:center;min-height:0}
 .lane{flex:1;max-height:6.5rem;min-height:3.4rem;border-radius:var(--r-lg);background:repeating-linear-gradient(90deg,#fff 0 3rem,#eefaf0 3rem 6rem);border:var(--lk) solid var(--line);position:relative;overflow:hidden;box-shadow:var(--sh-game-1)}
 .lane.me{background:repeating-linear-gradient(90deg,#fff6c9 0 3rem,#ffeea0 3rem 6rem)}
@@ -299,9 +299,9 @@ svg:not(.ic) :is(path,rect,circle,ellipse,line,polyline,polygon)[stroke-width="1
 .target svg{width:100%;height:100%;display:block}
 .burst{position:absolute;width:11%;aspect-ratio:1;margin:-5.5% 0 0 -5.5%;border-radius:50%;border:var(--lk) solid var(--line);pointer-events:none;animation:burst .35s forwards}
 @keyframes burst{to{transform:scale(1.8);opacity:0}}
-#s-chess{background:radial-gradient(#ffffff40 14%,transparent 15%) 0 0/2.6rem 2.6rem,#d8a15f}
-#s-ttt{background:radial-gradient(#ffffff40 14%,transparent 15%) 0 0/2.6rem 2.6rem,#c59bf5}
-#s-rps{background:radial-gradient(#ffffff40 14%,transparent 15%) 0 0/2.6rem 2.6rem,#8ec5ff}
+#s-chess{--gcol:#d8a15f;background:radial-gradient(#ffffff40 14%,transparent 15%) 0 0/2.6rem 2.6rem,#d8a15f}
+#s-ttt{--gcol:#c59bf5;background:radial-gradient(#ffffff40 14%,transparent 15%) 0 0/2.6rem 2.6rem,#c59bf5}
+#s-rps{--gcol:#8ec5ff;background:radial-gradient(#ffffff40 14%,transparent 15%) 0 0/2.6rem 2.6rem,#8ec5ff}
 .cc.w{--c1:#fff;--c2:#fff}.cc.k{--c1:#2b2b46;--c2:#2b2b46}
 .sqb{position:relative;width:var(--bs);height:var(--bs);flex:none;display:grid;border-radius:var(--r-lg);overflow:hidden;border:var(--lk) solid var(--line);box-shadow:var(--sh-game-3)}
 .chb{grid-template:repeat(8,1fr)/repeat(8,1fr)}
@@ -335,9 +335,9 @@ svg:not(.ic) :is(path,rect,circle,ellipse,line,polyline,polygon)[stroke-width="1
 .rpsch button:active{transform:translateY(.3rem);box-shadow:0 .1rem 0 var(--line)}
 .rpsch button:disabled{opacity:.4;cursor:default}
 .rpsch svg{width:100%;height:100%}
-#s-tug{background:radial-gradient(#ffffff40 14%,transparent 15%) 0 0/2.6rem 2.6rem,#5ec8d8}
-#s-mem{background:radial-gradient(#ffffff40 14%,transparent 15%) 0 0/2.6rem 2.6rem,#f6a1d8}
-#s-cat{background:radial-gradient(#ffffff40 14%,transparent 15%) 0 0/2.6rem 2.6rem,#a8d86a}
+#s-tug{--gcol:#5ec8d8;background:radial-gradient(#ffffff40 14%,transparent 15%) 0 0/2.6rem 2.6rem,#5ec8d8}
+#s-mem{--gcol:#f6a1d8;background:radial-gradient(#ffffff40 14%,transparent 15%) 0 0/2.6rem 2.6rem,#f6a1d8}
+#s-cat{--gcol:#a8d86a;background:radial-gradient(#ffffff40 14%,transparent 15%) 0 0/2.6rem 2.6rem,#a8d86a}
 .tugarena{flex:1;min-height:9rem;position:relative;overflow:hidden;border:var(--lk) solid var(--line);border-radius:var(--r-xl);background:linear-gradient(#bfe9ff,#e8f7ff 60%);box-shadow:var(--sh-game-2);--g:4.4rem;--h:min(19rem,55cqh,36cqw)}
 .tugarena .zl,.tugarena .zr{position:absolute;top:0;bottom:var(--g);width:12%}
 .tugarena .zl{left:0;background:#ef4b4b40;border-right:.25rem dashed var(--line)}
@@ -364,7 +364,7 @@ svg:not(.ic) :is(path,rect,circle,ellipse,line,polyline,polygon)[stroke-width="1
 .mc.m .mb{background:#f1f1f1;box-shadow:0 0 0 .3rem var(--tc,#2fb35e)}
 #catc{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
 @media(max-aspect-ratio:1/1){.tugarena{--h:min(19rem,45cqh,25cqw)}}
-#s-mode{background:radial-gradient(#ffffff40 14%,transparent 15%) 0 0/2.6rem 2.6rem,#ffbf69}
+#s-mode{--gcol:#ffbf69;background:radial-gradient(#ffffff40 14%,transparent 15%) 0 0/2.6rem 2.6rem,#ffbf69}
 #modegrid{flex:1;display:flex;flex-wrap:wrap;gap:1.4rem;justify-content:center;align-content:center;padding:1rem;overflow:auto}
 .mcd{background:#fff;border:var(--lk) solid var(--line);border-radius:var(--r-xl);padding:.8rem;width:min(22rem,86cqw);display:flex;flex-direction:column;align-items:center;text-align:center;gap:.4rem;box-shadow:var(--sh-game-2);cursor:pointer;transition:transform .12s}
 .mcd:hover{transform:translateY(-.25rem)}
@@ -396,7 +396,7 @@ svg:not(.ic) :is(path,rect,circle,ellipse,line,polyline,polygon)[stroke-width="1
 .diffnote{margin:-.4rem 0 0;font-size:.95rem;color:var(--sub);font-weight:700}
 
 /* ---- quick party games: shared screen (simon, potato, quickmaths, oddone, countit, colourword) */
-#s-mini{background:radial-gradient(#ffffff40 14%,transparent 15%) 0 0/2.6rem 2.6rem,var(--mbg,#9b8cff)}
+#s-mini{--gcol:#9b8cff);background:radial-gradient(#ffffff40 14%,transparent 15%) 0 0/2.6rem 2.6rem,var(--mbg,#9b8cff)}
 #mstage [hidden]{display:none!important}
 .stag{font-style:normal;background:#fff;border:var(--ls) solid var(--line);border-radius:var(--r-lg);padding:0 .45rem;font-size:.8rem;font-weight:800;white-space:nowrap}.stag:empty{display:none}
 .stag.ok{background:var(--success)}.stag.no{background:var(--error-soft)}
@@ -837,3 +837,40 @@ body:has(#s-hub.active) #gback{display:none!important}
 /* selected tab: no outer ring (it was clipped by the tray); it sits pressed in with a white inner rim */
 .tab.on{transform:none;box-shadow:inset 0 0 0 .14rem #ffffffd9,inset 0 .2rem .4rem #0003,0 .05rem 0 color-mix(in srgb,var(--b) 72%,#000);filter:saturate(1.1)}
 .pill:active,.bigbtn:active,.tab:active,.botctl button:active,.profchip:active{transform:translateY(.12rem);box-shadow:inset 0 .15rem .35rem #0002,0 .04rem 0 color-mix(in srgb,var(--b) 72%,#000)}
+
+/* ===== minigames share the menu look: pastel background, glossy title badge, light player cards and message bar ===== */
+#app .screen.fs{background:transparent}
+/* title badge: glossy, in the game's own colour */
+.fs .plank{--b:var(--gcol,#ffc23a);color:#fff;font-weight:900;text-shadow:0 .08rem .12rem #0000004d;border-radius:var(--r-full);padding:.3rem 1.8rem;
+  border:.1rem solid color-mix(in srgb,var(--b) 82%,#000);
+  background:linear-gradient(180deg,#ffffff4d 0%,#ffffff1a 42%,#fff0 58%),linear-gradient(180deg,color-mix(in srgb,var(--b) 72%,#fff),var(--b) 58%,color-mix(in srgb,var(--b) 90%,#000));
+  box-shadow:inset 0 .08rem 0 #ffffff73,0 .16rem 0 color-mix(in srgb,var(--b) 72%,#000),0 .3rem .6rem #3a1d3a26}
+.fs .plank .ic{filter:drop-shadow(0 .06rem .06rem #0000004d)}
+/* player strip: like the player dock */
+#pstrip{background:#ffffffb3;border:.14rem solid #fff;border-radius:var(--r-lg);padding:.3rem .4rem;box-shadow:0 .3rem .8rem #8a4a6a1f}
+.scard{background:color-mix(in srgb,var(--c) 10%,#fff);border:.16rem solid var(--c);box-shadow:none}
+.scard .pav{background:#fff;border-radius:50%;box-shadow:0 0 0 .12rem var(--c)}
+.scard .spt{border:.1rem solid #e9dfe6;background:#fff}
+.scard.on{background:#fff5d6;border-color:#ffb02e;box-shadow:0 0 0 .14rem #fff,0 0 .7rem .1rem #ffb02e99}
+/* message bar and hint: soft light panels */
+.gmsg{background:#ffffffd9;border:.14rem solid #fff;box-shadow:0 .3rem .8rem #8a4a6a1f;border-radius:var(--r-full)}
+.ghint{color:var(--sub)}
+.fs .panel{border-color:#fff;box-shadow:0 .5rem 1.2rem #8a4a6a26}
+.fs .ttl{color:var(--sub)}
+/* answer / keypad buttons in the quick games: same soft gloss as the menus (pearl by default,
+   green/red when marked, the ink colour in Colour Word) */
+.mg-btn{--b:#eef4fb;border:.12rem solid color-mix(in srgb,var(--b) 78%,#000);
+  background:linear-gradient(180deg,#ffffff4d 0%,#ffffff1a 42%,#fff0 58%),linear-gradient(180deg,color-mix(in srgb,var(--b) 72%,#fff),var(--b) 58%,color-mix(in srgb,var(--b) 90%,#000));
+  box-shadow:inset 0 .08rem 0 #ffffff80,0 .22rem 0 color-mix(in srgb,var(--b) 70%,#000),0 .4rem .8rem #3a1d3a26}
+.mg-btn:active{transform:translateY(.15rem);box-shadow:inset 0 .15rem .35rem #0002,0 .05rem 0 color-mix(in srgb,var(--b) 70%,#000)}
+.mg-btn.right,.keypad .mg-btn.ok{--b:#3ebd6a;color:#fff;text-shadow:0 .08rem .12rem #0004}
+.mg-btn.bad{--b:#e8514f;color:#fff;text-shadow:0 .08rem .12rem #0004}
+.mg-btn.picked{outline:.25rem solid #ffb02e;outline-offset:.15rem}
+.cw .mg-btn{--b:var(--c)}
+/* phones: the player strip wraps into rows instead of scrolling sideways */
+@media(max-aspect-ratio:1/1){
+ #pstrip{flex-wrap:wrap;width:100%;box-sizing:border-box;overflow:visible;gap:.3rem}
+ #pstrip .scard{flex:1 1 calc(50% - .3rem);min-width:0;font-size:.85rem}
+ #pstrip .scard b{overflow:hidden;text-overflow:ellipsis}
+ #pstrip .scard .stag{margin-left:auto;flex:none}
+}
